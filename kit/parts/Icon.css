@@ -1,0 +1,8 @@
+/* Icon */
+
+@layer gpixel {
+  .ss-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+}

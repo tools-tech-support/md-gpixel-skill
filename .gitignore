@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/
+*.frames/
+.DS_Store
+__pycache__/
+*.pyc
+REHEARSAL.local.md

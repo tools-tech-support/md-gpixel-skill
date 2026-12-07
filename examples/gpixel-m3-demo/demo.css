@@ -1,0 +1,287 @@
+/* All rules belong to this example (and the still that shares its screen). */
+.gp {
+  & .ss-stage {
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--m3-surface-container-low);
+  }
+
+  .gp-wash {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(157, 214, 125, 0.28), transparent 70%),
+      radial-gradient(70% 60% at 50% 100%, rgba(188, 235, 236, 0.35), transparent 70%);
+  }
+
+  /* ---- Screen (true Pixel points: 412 wide) ---- */
+
+  .gp-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    font-family: var(--ss-font);
+  }
+
+  .gp-top {
+    position: absolute;
+    top: 64px;
+    right: 20px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gp-display {
+    font-size: 45px;
+    line-height: 52px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hero: the one place with real numbers */
+  .gp-hero {
+    position: absolute;
+    top: 140px;
+    right: 16px;
+    left: 16px;
+    display: grid;
+    gap: 18px;
+    padding: 22px 24px 24px;
+    border-radius: var(--m3-shape-xl);
+    background: var(--m3-primary-container);
+    color: var(--m3-on-primary-container);
+  }
+
+  .gp-hero__count {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 57px;
+    line-height: 60px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gp-hero__of {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  /* Material 3 Expressive progress: thick track, a gap, a stop dot */
+  .gp-progress {
+    position: relative;
+    display: block;
+    height: 10px;
+    border-radius: var(--m3-shape-full);
+    background: rgba(7, 33, 0, 0.12);
+  }
+
+  .gp-progress__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--m3-primary);
+    transition: width 0.7s var(--m3-ease-emph) 0.15s;
+  }
+
+  .gp-progress__stop {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--m3-primary);
+  }
+
+  /* Segmented list: 2px gaps, large outer corners, small inner ones */
+  .gp-list {
+    position: absolute;
+    top: 284px;
+    right: 16px;
+    left: 16px;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gp-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 64px;
+    padding: 0 16px;
+    border-radius: var(--m3-shape-xs);
+    background: var(--m3-surface-container);
+    transition: background-color 0.35s ease;
+  }
+
+  .gp-row:first-child {
+    border-radius: var(--m3-shape-lg) var(--m3-shape-lg) var(--m3-shape-xs) var(--m3-shape-xs);
+  }
+
+  .gp-row:last-child {
+    border-radius: var(--m3-shape-xs) var(--m3-shape-xs) var(--m3-shape-lg) var(--m3-shape-lg);
+  }
+
+  .gp-row[data-on] {
+    background: var(--m3-surface-container-high);
+  }
+
+  .gp-row__name {
+    flex: 1;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 500;
+    transition: color 0.35s ease;
+  }
+
+  .gp-row[data-on] .gp-row__name {
+    color: var(--m3-on-surface-variant);
+  }
+
+  .gp-row > .ss-bar {
+    flex: none;
+    margin-right: auto;
+  }
+
+  /* Trailing overflow affordance: every row ends on the same inset */
+  .gp-row__trail {
+    display: grid;
+    flex: none;
+    gap: 3px;
+    place-items: center;
+    width: 24px;
+  }
+
+  .gp-row__trail i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--m3-on-surface-variant);
+    opacity: 0.55;
+  }
+
+  /* The expressive lever: circle squashes to a rounded square when done */
+  .gp-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--m3-outline);
+    border-radius: 50%;
+    color: var(--m3-on-primary);
+    transition:
+      border-radius 0.5s var(--m3-ease-spring),
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.5s var(--m3-ease-spring);
+  }
+
+  .gp-toggle[data-on] {
+    border-color: var(--m3-primary);
+    border-radius: 11px;
+    background: var(--m3-primary);
+  }
+
+  .gp-toggle[data-pressed] {
+    transform: scale(0.86);
+  }
+
+  .gp-toggle .ss-check {
+    --ss-accent: transparent;
+  }
+
+  .gp-toggle .ss-check__ring,
+  .gp-toggle .ss-check__fill {
+    opacity: 0;
+  }
+
+  .gp-toggle .ss-check__tick {
+    stroke: var(--m3-on-primary);
+  }
+
+  /* Extended FAB, lifted out of the snackbar's way */
+  .gp-fab {
+    position: absolute;
+    top: 504px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    padding: 0 20px;
+    border-radius: var(--m3-shape-lg);
+    background: var(--m3-tertiary-container);
+    color: var(--m3-on-tertiary-container);
+    font-size: 17px;
+    font-weight: 500;
+    box-sizing: border-box;
+    width: 148px;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.1);
+    will-change: transform;
+    transition: transform 0.45s var(--m3-ease-emph);
+  }
+
+  .gp-fab[data-lift] {
+    transform: translateY(-76px);
+  }
+
+  .gp-snack {
+    position: absolute;
+    top: 512px;
+    right: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 8px 0 20px;
+    border-radius: var(--m3-shape-xs);
+    background: var(--m3-inverse-surface);
+    color: var(--m3-inverse-on-surface);
+    font-size: 15px;
+    opacity: 0;
+    transform: translateY(24px);
+    will-change: transform;
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--m3-ease-emph);
+  }
+
+  .gp-snack[data-show] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .gp-snack__action {
+    padding: 10px 12px;
+    border-radius: var(--m3-shape-full);
+    color: var(--m3-inverse-primary);
+    font-weight: 600;
+  }
+
+  .gp-snack__action[data-pressed] {
+    background: rgba(157, 214, 125, 0.16);
+  }
+}
+
+/* Demo framing: pinned one gutter from the top, runs off the bottom */
+.gpd .gpd-phone {
+  position: absolute;
+  top: 44px;
+  left: 50px;
+}
+
+.gpd .ss-stage[data-layout="compact"] .gpd-phone {
+  left: 16px;
+}
