@@ -83,6 +83,8 @@ python material/scripts/score_design.py material/templates/design-review-evidenc
 SKILL.md            entry point: picks the mode
 MATERIAL.md         Material mode guide
 material/           references, templates, examples, Python helpers
+DASHBOARD.md        Dashboard category guide (study with Craft Anything, build, finish, check)
+dashboard/          dashboard pattern study, finish pass, study and token-audit scripts
 STAGE.md            Stage mode guide
 kit/                React kit (stage, frames, motion, parts)
 examples/           gold scenes, product studies, specimens, MD-GPixel samples

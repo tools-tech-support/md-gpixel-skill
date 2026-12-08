@@ -24,3 +24,9 @@ The local brand registry in `kit/brands/` includes SVG artwork from SVGL (MIT), 
 `--ss-phone-photo-light: url(...)` and optionally `--ss-phone-photo-dark`.
 Without it, the kit uses its CSS-drawn `pro` frame. No bezel photographs are
 bundled.
+
+## Dashboard finish pass
+
+`dashboard/references/finish.md` is adapted from **unslop** by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), https://github.com/heydamir/unslop, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: reduced to the rules that apply to dashboards and reworded to fit Material roles. That file stays under CC BY 4.0; the MIT licence of this repository covers the rest.
+
+`dashboard/references/patterns.md` reports measurements of Soft UI Dashboard, Paper Dashboard, Vision UI Dashboard Chakra and Impact Design System (Creative Tim, MIT) and Angular Material Dashboard (Flatlogic). No code, assets or copy from them are included. The study was made with Craft Anything (https://github.com/storytold/craft-anything, MIT or Apache-2.0), which is not bundled.
