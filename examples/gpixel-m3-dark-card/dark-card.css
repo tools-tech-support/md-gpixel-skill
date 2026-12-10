@@ -1,0 +1,239 @@
+/* MD-GPixel dark still: Material 3 Expressive media player with terracotta seed.
+   Scoped under .gmd. */
+.gmd {
+  & .ss-stage {
+    --gmd-primary: #ffb599;
+    --gmd-on-primary: #54210b;
+    --gmd-primary-container: #71361e;
+    --gmd-on-primary-container: #ffdbcd;
+    --gmd-tertiary-container: #4f4821;
+    --gmd-on-tertiary-container: #f0e3af;
+    --gmd-surface: #181210;
+    --gmd-surface-container-low: #211a17;
+    --gmd-surface-container: #261e1b;
+    --gmd-surface-container-high: #312824;
+    --gmd-on-surface: #f5e5de;
+    --gmd-on-surface-variant: #d1bcb2;
+    --gmd-outline-variant: #52433d;
+    --ss-font: "Google Sans Flex", "Google Sans", Roboto, system-ui, sans-serif;
+
+    overflow: hidden;
+    border-radius: 16px;
+    background: #14100e;
+    font-family: var(--ss-font);
+  }
+
+  .gmd-wash {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(65% 55% at 75% 15%, rgba(173, 86, 51, 0.28), transparent 72%),
+      radial-gradient(55% 55% at 15% 90%, rgba(110, 92, 42, 0.2), transparent 70%);
+  }
+
+  .gmd-phone {
+    position: absolute;
+    top: 28px;
+    left: 176px;
+  }
+
+  .ss-stage[data-layout="compact"] .gmd-phone {
+    left: 120px;
+  }
+
+  /* ---- Pixel 412dp screen ---- */
+
+  .gmd-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--gmd-surface);
+    color: var(--gmd-on-surface);
+    font-family: var(--ss-font);
+  }
+
+  .gmd-top {
+    position: absolute;
+    top: 56px;
+    left: 24px;
+  }
+
+  .gmd-kicker {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--gmd-on-surface-variant);
+  }
+
+  .gmd-hero {
+    position: absolute;
+    top: 88px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .gmd-art {
+    flex: none;
+    line-height: 0;
+  }
+
+  .gmd-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gmd-track {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 30px;
+    letter-spacing: -0.01em;
+    color: var(--gmd-on-surface);
+    white-space: nowrap;
+  }
+
+  .gmd-artist {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--gmd-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .gmd-progress-area {
+    position: absolute;
+    top: 196px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gmd-wave {
+    display: block;
+  }
+
+  .gmd-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gmd-on-surface-variant);
+  }
+
+  /* Playback controls shifted clear of the left-straddling satellite */
+  .gmd-controls {
+    position: absolute;
+    top: 256px;
+    left: 88px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ss-stage[data-layout="compact"] .gmd-controls {
+    left: 72px;
+    gap: 12px;
+  }
+
+  .gmd-ctrl-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--gmd-surface-container-high);
+    color: var(--gmd-on-surface);
+  }
+
+  /* Material 3 Expressive playing squircle Pause button */
+  .gmd-pause-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: var(--gmd-primary);
+    color: var(--gmd-on-primary);
+  }
+
+  .gmd-queue {
+    position: absolute;
+    top: 344px;
+    left: 20px;
+    right: 20px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--gmd-surface-container-low);
+  }
+
+  .gmd-queue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gmd-queue-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---- Satellite card (left: 28px, straddling phone left edge cleanly) ---- */
+
+  .gmd-sat {
+    position: absolute;
+    top: 230px;
+    left: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px 10px 10px;
+    border-radius: 22px;
+    background: #2b221e;
+    box-shadow: var(--ss-shadow-satellite);
+  }
+
+  .ss-stage[data-layout="compact"] .gmd-sat {
+    gap: 10px;
+    padding: 10px 12px 10px 10px;
+  }
+
+  .gmd-sat-badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    background: var(--gmd-tertiary-container);
+    color: var(--gmd-on-tertiary-container);
+  }
+
+  .gmd-sat-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .gmd-sat-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    color: var(--gmd-on-surface);
+    white-space: nowrap;
+  }
+
+  .gmd-sat-sub {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--gmd-on-surface-variant);
+    white-space: nowrap;
+  }
+}
