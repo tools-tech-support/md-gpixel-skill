@@ -8,6 +8,7 @@ MD-GPixel is an [Agent Skill](https://agentskills.io/) with two modes that share
 | --- | --- | --- |
 | **Material** | Design, implement, modernize and review production UI with Material 3 and Material 3 Expressive: tokens, theming, expressive components, motion, adaptive layouts, Compose / Flutter / Web / Wear OS mapping, accessibility reviews | [`MATERIAL.md`](MATERIAL.md) |
 | **Stage** | Faux product UI for landing pages and docs: stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and plain CSS, filmed and checked frame by frame | [`STAGE.md`](STAGE.md) |
+| **Deck** | PowerPoint decks that move with Morph: a ripple opener, pictures that glide in, zooms, hopping markers and a carousel, written and checked by script | [`DECK.md`](DECK.md) |
 | **Both** | A polished marketing still or demo *of* a Material app: Material decides the look, Stage decides the framing and motion | [`SKILL.md`](SKILL.md) |
 
 ## Samples made with MD-GPixel
@@ -38,6 +39,16 @@ Both samples were made with the skill's combined mode, starting from the prompts
 <img src="docs/samples/gpixel-m3-demo-poster.png" width="360" alt="The demo's poster frame: the task done, 4 of 5, the snackbar showing and the FAB lifted">
 
 Every animated scene ships a poster: the payoff frame, shown to people who prefer reduced motion and used as the thumbnail.
+
+### Deck that moves with Morph (13 slides, PowerPoint)
+
+<img src="deck/examples/ripple-showcase/contact-sheet.png" width="720" alt="Contact sheet of the example deck: a ripple opener, a dark statement card, before/after screens, a zoom with numbered markers, a carousel of screens, a section ripple with KPI tiles and a closing drop">
+
+> *"Copy the transition concept of this Morph template into an update deck about our latest UI work."*
+
+- **Motion:** every slide enters with PowerPoint Morph; objects pair by `!!name`, the next slide's pictures wait just off the edge, a screenshot zooms past the edge, numbered markers hop across four slides, a carousel turns.
+- **Look:** the same Pixel-green Material roles, with the cookie as the ripple's drop and the section badge.
+- Source and the `.pptx`: [`deck/examples/ripple-showcase`](deck/examples/ripple-showcase); guide: [`DECK.md`](DECK.md).
 
 ## Install
 

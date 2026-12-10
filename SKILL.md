@@ -1,6 +1,6 @@
 ---
 name: md-gpixel
-description: MD-GPixel — one design skill for real interfaces and for product illustrations. Material mode designs, implements, modernizes and reviews production UI with Material 3 and Material 3 Expressive (theming, tokens, expressive components, motion, adaptive layouts, Compose/Flutter/Web mapping, accessibility reviews). Stage mode builds faux product UI that looks like a real product — stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and plain CSS — and films the result to check it. The Dashboard category builds admin, analytics, monitoring and report dashboards: it studies references and the current screen with the Craft Anything MCP tools, applies measured dashboard patterns in the project's own Material theme, and ends with a built-in finish pass, so a dashboard needs only MD-GPixel and Craft Anything. Use for any UI design, Material Design, dashboard, mockup, product demo, hero or feature-card illustration, or interface review; use both modes together for a polished demo of a Material app.
+description: MD-GPixel — one design skill for real interfaces, product illustrations and decks. Material mode designs, implements, modernizes and reviews production UI with Material 3 and Material 3 Expressive (theming, tokens, expressive components, motion, adaptive layouts, Compose/Flutter/Web mapping, accessibility). Stage mode builds faux product UI that looks real — stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and CSS — and films it to check it. The Dashboard category builds admin, analytics and report dashboards, studied with the Craft Anything MCP tools and finished in the project's Material theme. The Deck category builds PowerPoint decks that move with Morph (ripple openers, objects that glide in, zooms, hopping markers, carousels) and checks the transitions by script. Use for any UI design, Material Design, dashboard, mockup, product demo, hero or feature card, slide deck with Morph, or interface review; use both modes together for a polished demo of a Material app.
 license: MIT
 compatibility: Agent Skills-compatible clients. Material mode has no runtime dependencies (optional Python helpers). Stage mode needs Node 20.19+ and `npm install` in this folder for its preview and filming tools. The Dashboard category uses the Craft Anything MCP tools; its helper scripts need Node and the Craft Anything CLI.
 metadata:
@@ -19,6 +19,7 @@ Two disciplines, one standard: **an interface that works like a real product, an
 | A real screen, component, theme or app built, modernized or reviewed (Android/Compose, Flutter, Web, Wear OS) | **Material** | [`MATERIAL.md`](MATERIAL.md) |
 | A Material question answered with platform, version and source | **Material** (Explain) | [`MATERIAL.md`](MATERIAL.md) |
 | A dashboard built, redesigned or reviewed: admin panel, analytics, monitoring, status or KPI report | **Material → Dashboard** | [`DASHBOARD.md`](DASHBOARD.md), then [`MATERIAL.md`](MATERIAL.md) |
+| A slide deck that moves: PowerPoint Morph transitions, a showcase or update deck, studying another deck's motion | **Material → Deck** | [`DECK.md`](DECK.md), then [`MATERIAL.md`](MATERIAL.md) |
 | A fake or mocked UI, a hero or feature-card illustration, a bento grid, a product demo, a cursor walkthrough | **Stage** | [`STAGE.md`](STAGE.md) |
 | A marketing still or demo *of* a Material app | **Both** | Below, then both guides |
 
@@ -27,6 +28,10 @@ When unsure, ask what will ship: code in a product (Material) or an image/animat
 ## Dashboard category
 
 A dashboard is Material mode with a fixed flow: **frame** the question it answers, **study** the current screen and the references with Craft Anything (clean room; a bot check or login is never worked around), **build** with the dashboard recipe in the project's own Material theme, **finish** with the built-in pass, then **check** with a render and a token audit. [`DASHBOARD.md`](DASHBOARD.md) has every step. The finish pass lives in this skill, so a dashboard is done with two tools: Craft Anything to look, MD-GPixel to build and finish.
+
+## Deck category
+
+A deck is Material mode on slides with Stage's motion rule (every movement has a cause): **story** as beats with the object that carries the eye, **look** from Material roles with one expressive shape, **names** that pair objects across slides (`!!name`), **parking** of what comes next just off the edge, then **post-process** (`deck/scripts/harden.py`, `morph.py`) and **check** (`check_morph.py`, a contact sheet, a play in PowerPoint). [`DECK.md`](DECK.md) has the vocabulary (ripple, flood, parking, zoom, hopping markers, carousel) and the example `deck/examples/ripple-showcase`.
 
 ## Both modes together
 
@@ -51,4 +56,5 @@ The examples `examples/gpixel-m3-card` (still) and `examples/gpixel-m3-demo` (an
 
 - `MATERIAL.md`, `material/` — Material mode guide, references, templates, examples and Python helpers.
 - `DASHBOARD.md`, `dashboard/` — Dashboard category guide, the five-dashboard pattern study, Craft Anything study instructions, the finish pass and Node scripts (study runner, static server, token audit).
+- `DECK.md`, `deck/` — Deck category guide, Morph post-process and checks (`deck/scripts`), and the ripple-showcase example deck.
 - `STAGE.md`, `kit/`, `examples/`, `references/`, `teaching/`, `playground/`, `scripts/` — Stage mode guide, React kit, gold examples, rules, bad/good pairs, preview app and filming tools.
