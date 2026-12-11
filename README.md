@@ -161,7 +161,7 @@ Source: [`examples/hero-grid`](examples/hero-grid)
 
 Source: [`examples/looks`](examples/looks)
 
-### Deck that moves with Morph (13 slides, PowerPoint)
+### Decks that move with Morph (three styles, PowerPoint)
 
 <img src="deck/examples/ripple-showcase/contact-sheet.png" width="720" alt="Contact sheet of the example deck: a ripple opener, a dark statement card, before/after screens, a zoom with numbered markers, a carousel of screens, a section ripple with KPI tiles and a closing drop">
 
@@ -170,6 +170,9 @@ Source: [`examples/looks`](examples/looks)
 - **Motion:** every slide enters with PowerPoint Morph; objects pair by `!!name`, the next slide's pictures wait just off the edge, a screenshot zooms past the edge, numbered markers hop across four slides, a carousel turns.
 - **Look:** the same Pixel-green Material roles, with the cookie as the ripple's drop and the section badge.
 - Source and the `.pptx`: [`deck/examples/ripple-showcase`](deck/examples/ripple-showcase); guide: [`DECK.md`](DECK.md).
+- Two more styles on the same app: **Dial** ([`deck/examples/dial-showcase`](deck/examples/dial-showcase): a four-part dial turns one notch per section, a banner slides away, cards stack upward, labels fade up one by one) and **Ripple + Dial** ([`deck/examples/ripple-dial`](deck/examples/ripple-dial): the ripple condenses into the dial and opens again at the end). `deck/scripts/morph_video.py` renders any of them as a preview MP4.
+
+<img src="deck/examples/dial-showcase/contact-sheet.png" width="720" alt="Contact sheet of the Dial example: a banner over a half-visible blue dial, the dial with four agenda labels, four section slides with the active part under a pointer, and the closing banner">
 
 ## Install
 

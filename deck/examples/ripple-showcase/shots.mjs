@@ -1,13 +1,15 @@
 // Renders the neutral sample screens the example deck shows: a made-up back-office app ("Daybook")
 // in the Pixel-green Material 3 Expressive look the skill's samples use. No real product, brand or data.
-// Usage (repo root, after npm ci): CHROME_PATH=<chrome> node deck/examples/ripple-showcase/shots.mjs
+// Usage (repo root, after npm ci): CHROME_PATH=<chrome> node deck/examples/ripple-showcase/shots.mjs [outDir] [green|blue]
+//   green (default) = this example's img/; blue = the same screens in an M3 blue (seed 0061A4) for dial-showcase
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launch } from '../../../scripts/browser.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const OUT = join(HERE, 'img')
+const OUT = process.argv[2] || join(HERE, 'img')
+const TONE = process.argv[3] || 'green'
 mkdirSync(OUT, { recursive: true })
 
 const LIGHT = {
@@ -16,10 +18,19 @@ const LIGHT = {
   on: '#191d16', onVar: '#43483e', outline: '#73796d', outVar: '#c3c8bb', hero: '#1d3b10', onHero: '#ffffff',
   done: '#6f776a', amber: '#ffcf5c', onAmber: '#2b1d00',
 }
+const BLUE = TONE !== 'blue' ? {} : {
+  light: { primary: '#0061a4', pc: '#d1e4ff', onPc: '#001d36', tc: '#c4ecf6', onTc: '#001f25', surface: '#f8f9ff', low: '#f2f3fa',
+    cont: '#eceef4', high: '#e6e8ee', on: '#191c20', onVar: '#42474e', outline: '#73777f', outVar: '#c2c7cf', hero: '#003258', done: '#6f7479' },
+  dark: { primary: '#9ecaff', onPrimary: '#003258', pc: '#00497d', onPc: '#d1e4ff', tc: '#004f58', onTc: '#c4ecf6', surface: '#111418',
+    low: '#191c20', cont: '#1d2024', high: '#282a2f', card: '#1d2024', on: '#e2e2e9', onVar: '#c2c7cf', outline: '#8c9199', outVar: '#42474e',
+    hero: '#d1e4ff', onHero: '#001d36', done: '#5b6066' },
+}
+Object.assign(LIGHT, BLUE.light || {})
 const DARK = {
   ...LIGHT, primary: '#9dd67d', onPrimary: '#0f3900', pc: '#20501b', onPc: '#b8f397', tc: '#1e4e4f', onTc: '#bcebec',
   surface: '#11140f', low: '#191d16', cont: '#1d211a', high: '#282b24', card: '#1d211a',
   on: '#e1e4d9', onVar: '#c3c8bb', outline: '#8d9387', outVar: '#43483e', hero: '#b8f397', onHero: '#072100', done: '#5a6155',
+  ...(BLUE.dark || {}),
 }
 
 const css = (c) => `
