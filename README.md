@@ -9,7 +9,7 @@ MD-GPixel (v1.1.0) is an [Agent Skill](https://agentskills.io/) with two core mo
 | **Material** | Design, implement, modernize and review production UI with Material 3 and Material 3 Expressive: tokens, theming, expressive components, motion, adaptive layouts, Compose / Flutter / Web / Wear OS mapping, accessibility reviews | [`MATERIAL.md`](MATERIAL.md) |
 | **Material → Dashboard** | Build or redesign admin, operations, telemetry, and finance dashboards: study references with Craft Anything, apply measured dashboard patterns in the project's Material theme, run the built-in finish pass, and verify with the token audit | [`DASHBOARD.md`](DASHBOARD.md) |
 | **Stage** | Faux product UI for landing pages and docs: stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and plain CSS, filmed and checked frame by frame | [`STAGE.md`](STAGE.md) |
-| **Deck** | PowerPoint decks that move with Morph: a ripple opener, pictures that glide in, zooms, hopping markers and a carousel, written and checked by script | [`DECK.md`](DECK.md) |
+| **Deck** | PowerPoint decks that move with Morph: three styles (Ripple, Dial, Ripple + Dial), written and checked by script, with a preview video | [`DECK.md`](DECK.md) |
 | **Both** | A polished marketing still or demo *of* a Material app: Material decides the look, Stage decides the framing and motion | [`SKILL.md`](SKILL.md) |
 
 ## Samples made with MD-GPixel
