@@ -5,7 +5,10 @@
 #   {"default_ms": 1500,                       # Morph duration for every slide
 #    "slides": {"1": {"ms": 1000, "auto_ms": 700}},  # per slide: duration, and auto-advance after N ms
 #    "round_prefix": "!!s", "round_adj": 6000, # pictures named "!!s..." get roundRect, radius = adj/100000 of the short side
-#    "outline": "C3C8BB"}                      # hairline around those pictures ("" = none)
+#    "outline": "C3C8BB",                      # hairline around those pictures ("" = none)
+#    "entrances": {"2": {"names": ["!!lab0", "!!lab1"], "stagger_ms": 250, "dur_ms": 500, "dx": 0, "dy": 0.04}}}
+#        after the slide's Morph, these objects fade in and glide from (dx, dy) (fractions of the slide) to their
+#        place, one after another, with no click (the "fade-up stagger" PowerPoint writes as Fade + a motion path)
 # Markup = what PowerPoint itself writes: p159:morph byObject inside mc:AlternateContent, fade fallback
 # for viewers without Morph (LibreOffice, Keynote, PowerPoint 2016 and older).
 import json, re, sys, zipfile
@@ -25,6 +28,46 @@ def transition(n):
             f'<p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="{dur}"{adv}>'
             '<p159:morph option="byObject"/></p:transition></mc:Choice>'
             f'<mc:Fallback><p:transition spd="slow"{adv}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
+
+ENTR = {int(k): v for k, v in spec.get("entrances", {}).items()}
+
+def timing(x, e):
+    ids = {}
+    for m in re.finditer(r'<p:cNvPr id="(\d+)" name="([^"]*)"', x):
+        ids.setdefault(m.group(2), m.group(1))
+    items = [ids[n] for n in e.get("names", []) if n in ids]
+    if not items:
+        return ""
+    st, du, dx, dy = e.get("stagger_ms", 250), e.get("dur_ms", 500), e.get("dx", 0), e.get("dy", 0.04)
+    cid = [4]
+    def nid():
+        cid[0] += 1; return cid[0]
+    pars = []
+    for i, spid in enumerate(items):
+        d = i * st
+        a, b = nid(), nid()
+        pars.append(f'<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="withEffect">'
+                    f'<p:stCondLst><p:cond delay="{d}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="{b}" dur="1" fill="hold">'
+                    '<p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>'
+                    f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
+                    '<p:to><p:strVal val="visible"/></p:to></p:set>'
+                    f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="250"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+                    '</p:childTnLst></p:cTn></p:par>')
+        pars.append(f'<p:par><p:cTn id="{nid()}" presetID="42" presetClass="path" presetSubtype="0" decel="100000" fill="hold" grpId="1" nodeType="withEffect">'
+                    f'<p:stCondLst><p:cond delay="{d}"/></p:stCondLst><p:childTnLst>'
+                    f'<p:animMotion origin="layout" path="M {dx} {dy} L 0 0 E" pathEditMode="relative" rAng="0" ptsTypes="AA"><p:cBhvr>'
+                    f'<p:cTn id="{nid()}" dur="{du}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
+                    '<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
+                    '</p:childTnLst></p:cTn></p:par>')
+    bld = "".join(f'<p:bldP spid="{s_}" grpId="0"/><p:bldP spid="{s_}" grpId="1"/>' for s_ in items)
+    return ('<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
+            '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
+            '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
+            '<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>' + "".join(pars) +
+            '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>'
+            '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+            '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+            f'</p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>{bld}</p:bldLst></p:timing>')
 
 def round_pics(x):
     if not PREFIX:
@@ -52,6 +95,8 @@ for info in zin.infolist():
         x = re.sub(r'<p:transition\b.*?</p:transition>|<p:transition\b[^>]*/>', "", x, flags=re.S)
         x = round_pics(x)
         tr = transition(int(m.group(1)))
+        if int(m.group(1)) in ENTR and "<p:timing" not in x:
+            tr += timing(x, ENTR[int(m.group(1))])
         # schema order: cSld, clrMapOvr, transition, timing, extLst
         x = x.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + tr, 1) if "</p:clrMapOvr>" in x else x.replace("</p:cSld>", "</p:cSld>" + tr, 1)
         data = x.encode("utf-8"); done += 1

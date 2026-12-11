@@ -31,7 +31,7 @@ A dashboard is Material mode with a fixed flow: **frame** the question it answer
 
 ## Deck category
 
-A deck is Material mode on slides with Stage's motion rule (every movement has a cause): **story** as beats with the object that carries the eye, **look** from Material roles with one expressive shape, **names** that pair objects across slides (`!!name`), **parking** of what comes next just off the edge, then **post-process** (`deck/scripts/harden.py`, `morph.py`) and **check** (`check_morph.py`, a contact sheet, a play in PowerPoint). [`DECK.md`](DECK.md) has the vocabulary (ripple, flood, parking, zoom, hopping markers, carousel) and the example `deck/examples/ripple-showcase`.
+A deck is Material mode on slides with Stage's motion rule (every movement has a cause): **story** as beats with the object that carries the eye, **look** from Material roles with one expressive shape, **names** that pair objects across slides (`!!name`), **parking** of what comes next just off the edge, then **post-process** (`deck/scripts/harden.py`, `morph.py`) and **check** (`check_morph.py`, a contact sheet, a play in PowerPoint). [`DECK.md`](DECK.md) has the vocabulary (ripple, flood, parking, zoom, hopping markers, carousel, dial turn, card stack, fade-up stagger), three example styles (`deck/examples/ripple-showcase`, `dial-showcase`, `ripple-dial`) and `deck/scripts/morph_video.py` for a preview video.
 
 ## Both modes together
 
@@ -56,5 +56,5 @@ The examples `examples/gpixel-m3-card` (still) and `examples/gpixel-m3-demo` (an
 
 - `MATERIAL.md`, `material/` — Material mode guide, references, templates, examples and Python helpers.
 - `DASHBOARD.md`, `dashboard/` — Dashboard category guide, the five-dashboard pattern study, Craft Anything study instructions, the finish pass and Node scripts (study runner, static server, token audit).
-- `DECK.md`, `deck/` — Deck category guide, Morph post-process and checks (`deck/scripts`), and the ripple-showcase example deck.
+- `DECK.md`, `deck/` — Deck category guide, Morph post-process, checks and preview video (`deck/scripts`), and three example decks (Ripple, Dial, Ripple + Dial).
 - `STAGE.md`, `kit/`, `examples/`, `references/`, `teaching/`, `playground/`, `scripts/` — Stage mode guide, React kit, gold examples, rules, bad/good pairs, preview app and filming tools.
