@@ -27,6 +27,6 @@ A real company named in the scene (Chase, Wells Fargo, Stripe, Slack) carries it
 
 Use only the integrations or payment methods the scene needs. A small row explains a relationship; it does not fill spare space with logos. Keep equal row tracks and align the marks by eye: their different silhouettes are no excuse for ragged labels or uneven gaps.
 
-`examples/brand-marks/` shows every bundled mark on light and dark surfaces. `brandMarks` and `BrandName` are exported for a typed picker or registry lookup. `kit/brands/SOURCES.md` has the pinned artwork sources and licenses.
+`brandMarks` and `BrandName` are exported for a typed picker or registry lookup. `kit/brands/SOURCES.md` has the pinned artwork sources and licenses.
 
 Inspect the rendered artwork, not just its image box. Tall marks need real air above and below; wide marks must show in full. Give the image a definite box inside a centered flex layout: percentage image dimensions in an intrinsic grid track can grow unexpectedly and leave uneven insets. Check the real light and dark backgrounds, not just their theme attributes.

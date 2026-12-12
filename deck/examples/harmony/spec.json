@@ -1,17 +1,17 @@
 {
- "default_ms": 1500,
+ "default_ms": 1100,
  "slides": {
   "2": {
-   "ms": 1750
+   "ms": 1200
   },
   "3": {
-   "ms": 1250
+   "ms": 1100
   },
   "7": {
-   "ms": 1750
+   "ms": 1200
   },
   "8": {
-   "ms": 1500
+   "ms": 1200
   }
  },
  "entrances": {
@@ -25,8 +25,8 @@
      "!!progW",
      "!!progTr",
      "!!progDot",
-     "!!fab",
-     "!!fabT"
+     "!!cta",
+     "!!ctaT"
     ],
     [
      "!!tile0",
@@ -54,9 +54,10 @@
     ]
    ],
    "stagger_ms": 160,
-   "dur_ms": 500,
+   "dur_ms": 300,
    "dx": 0,
-   "dy": 0.04
+   "dy": 0,
+   "fade_ms": 300
   }
  },
  "round_prefix": "!!s-",
@@ -65,5 +66,10 @@
   "!!prog",
   "!!dial"
  ],
- "outline": ""
+ "outline": "",
+ "transform": {
+  "fade_ms": 300,
+  "stagger_ms": 30,
+  "max_stagger_ms": 240
+ }
 }

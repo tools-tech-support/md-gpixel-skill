@@ -4,10 +4,10 @@ A dress rehearsal: run the whole demo at real speed and watch it as the audience
 
 ## Prove the still before choreography
 
-Render the opening and the payoff at both shipping widths beside the gold at shown size; the reduced-motion poster is not the opening, and it has to work as the only frame (`motion.md`, Story). Ask the still questions in `verify.md` (Framing, Hierarchy and density), then:
+Render the opening and the payoff at both shipping widths at shown size; the reduced-motion poster is not the opening, and it has to work as the only frame (`motion.md`, Story). Ask the still questions in `verify.md` (Framing, Hierarchy and density), then:
 
 - Can the viewer find the focal object and what changes before any branding or copy?
-- Compare the quality (hierarchy, density, spacing, crop, material) against the gold, separately from whether every object in the brief is present.
+- Judge the quality (hierarchy, density, spacing, crop, material) separately from whether every object in the brief is present.
 - Do the same for the busiest mid-story frame and every resting state that changed. A clean tool report does not close a composition question.
 
 ## The host's own controls
@@ -110,7 +110,7 @@ Candidates, each named beside its rule. In `craft.md`: `touching` (text within 5
 - **Blueprint grid.** Lines sit at `--ss-grid-x` and `--ss-grid-y`; set them on the Stage so a window's edge lands on a grid line.
 - **What the tools can't sign off.** A contact sheet misses a one-frame flash; a scan does not know whether a morph, a story or a gesture is right. Watch playback at speed, slowed transitions, loop plus next start, an interruption, reduced motion, a return from offscreen; again after the final edit. The playground isolates each example in an iframe; Pause and Step advance one clock; Phone changes width but not touch, so check touch on a device or with input emulation.
 
-Then put your sheet beside the closest gold's: is this instantly a real product, quiet, with one clear story? Iterate until yes.
+Then look at your sheet as a stranger: is this instantly a real product, quiet, with one clear story? Iterate until yes.
 
 ## The last pass
 

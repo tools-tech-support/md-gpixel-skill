@@ -1367,7 +1367,7 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
       // A hero's window carries the frame: it bleeds off an edge or fills
       // the stage. Whole, centered, with air on four sides, it floats
       const stageW = V.right - V.left, stageH = V.bottom - V.top
-      if (!root.querySelector('[data-specimen], [data-unframed]') && !root.closest('[data-specimen], [data-unframed]') && stageW >= 560 && Math.min(m.left, m.right, m.top, m.bottom) >= 12 && (r.right - r.left) * (r.bottom - r.top) < stageW * stageH * 0.82) out.push(`framing: ${name} floats whole in the stage with ${px(m.left)}/${px(m.right)}/${px(m.top)}/${px(m.bottom)}px of air around it; a hero's window bleeds off one or two edges with one gutter, or fills the stage, so the product carries the frame (see examples/hero-demo, examples/chat-diff)`)
+      if (!root.querySelector('[data-specimen], [data-unframed]') && !root.closest('[data-specimen], [data-unframed]') && stageW >= 560 && Math.min(m.left, m.right, m.top, m.bottom) >= 12 && (r.right - r.left) * (r.bottom - r.top) < stageW * stageH * 0.82) out.push(`framing: ${name} floats whole in the stage with ${px(m.left)}/${px(m.right)}/${px(m.top)}/${px(m.bottom)}px of air around it; a hero's window bleeds off one or two edges with one gutter, or fills the stage, so the product carries the frame`)
       if (Math.abs(m.left - m.right) > 2 || Math.abs(m.top - m.bottom) > 2) out.push(`framing: ${name} is whole but off center (left ${px(m.left)}, right ${px(m.right)}, top ${px(m.top)}, bottom ${px(m.bottom)}px in the visible crop); a whole window gets even margins`)
     } else if (!wrong.length && bled.includes('right')) {
       gutter = m.top

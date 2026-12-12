@@ -1,9 +1,9 @@
 {
-  "name": "gpixel",
+  "name": "material-design-reference",
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "MD-GPixel: one design skill for Material 3 Expressive interfaces and faux product UI, with its React kit, examples and playground.",
+  "description": "Material design reference (MD-GPixel skill): Material 3 Expressive interfaces, Morph decks, micro-transitions and faux product UI, with its React kit and playground.",
   "license": "MIT",
   "engines": {
     "node": ">=20.19"
@@ -12,7 +12,7 @@
     "dev": "node scripts/dev.mjs",
     "typecheck": "tsc --noEmit -p playground",
     "build": "vite build playground --config playground/vite.config.ts",
-    "check:css": "node scripts/class-clash.mjs --bundle teaching --bundle examples/looks --bundle examples/gpixel-m3-demo examples teaching"
+    "check:css": "node scripts/class-clash.mjs scenes motion/micro"
   },
   "dependencies": {
     "react": "^18.3.1",

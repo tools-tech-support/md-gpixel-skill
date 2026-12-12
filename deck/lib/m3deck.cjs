@@ -1,14 +1,18 @@
 // MD-GPixel Deck kit: Material You (M3 Expressive) objects for pptxgenjs decks that move with Morph.
 // Every object here is a Material component or an M3 Expressive shape, drawn so that PowerPoint's Morph
 // can tween it: same `!!name` on two slides = the same object in a new state.
-//   const K = require("../../lib/m3deck"); const k = K.kit(pres, { scheme: K.SCHEMES.blue });
-// Motion each helper is built for (DECK.md, "Material motion"):
-//   container transform  - a FAB, card or tile grows into the next slide's surface (same name, new box + radius)
-//   shared axis          - a group leaves up while the next waits below (park at y = -H / H + 0.6)
+//   const K = require("../../lib/m3deck.cjs"); const k = K.kit(pres, { scheme: K.SCHEMES.blue });
+// Motion is TRANSFORM (DECK.md, "Motion is transform"): surfaces transform, content never travels.
+//   container transform  - a FAB, card, list row or tile becomes the next slide's surface (same name, new
+//                          bounds + corner radius + colour); its content fades out, the new content fades in
+//                          after the Morph (morph.py "transform" does the renaming and the fade-ins)
 //   shape morph          - expressive shapes are custom geometry with the SAME point count (96), so Morph
-//                          morphs circle <-> cookie <-> clover <-> sunny <-> pill instead of cross-fading
-//   state layer (ripple) - a translucent circle grows from where the "press" happened
-//   progress             - wavy linear / circular indicators keep their point count, so the wave grows
+//                          morphs circle <-> cookie <-> clover <-> sunny <-> pill IN PLACE
+//   state layer (ripple) - a translucent circle grows in place from where the "press" happened
+//   progress             - wavy linear / circular indicators keep their point count and their anchor: the
+//                          wave grows from its start, it never moves
+//   indicators           - the active pill of a rail or tab row has one name per destination: it fades
+//                          through instead of sliding
 const path = require("path");
 
 const W = 13.333, H = 7.5;
@@ -120,29 +124,29 @@ function kit(pres, opt = {}) {
       color: o.selected ? (o.color || sc.onSc) : sc.onVar, align: "center", valign: "middle", margin: 0 });
     return w;
   };
-  // badge: the small error-coloured count on an icon (also the "hopping marker")
+  // badge: the small error-coloured count on an icon
   k.badge = (s, name, n, cx, cy, d = 0.42, o = {}) => s.addText(String(n), { objectName: name, shape: S.OVAL, x: cx - d / 2, y: cy - d / 2,
     w: d, h: d, fill: { color: o.fill || ERROR }, line: { color: o.ring || "FFFFFF", width: 2 }, fontFace: F, fontSize: o.fs || Math.round(d * 30),
     bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
-  // navigation rail: destinations with an active-indicator pill that slides to the active one
+  // navigation rail: destinations with an active-indicator pill (one name per destination: it fades through)
   k.rail = (s, x, y, items, active, o = {}) => {
     const gap = o.gap || 1.0, iw = 0.86, ih = 0.46;
     items.forEach((it, i) => {
       const cy = y + i * gap;
-      if (i === active) k.box(s, "!!railInd", x + 0.07, cy, iw, ih, sc.sc, { r: ih / 2 });
+      if (i === active) k.box(s, `!!railInd${i}`, x + 0.07, cy, iw, ih, sc.sc, { r: ih / 2 });
       k.shape(s, `!!railIc${i}`, it.icon || "circle", x + 0.5 - 0.11, cy + ih / 2 - 0.11, 0.22, 0.22,
         i === active ? sc.onSc : sc.onVar, { tr: i === active ? 0 : 0 });
       k.T(s, `!!railLb${i}`, it.label, x - 0.1, cy + ih + 0.04, 1.2, 0.3, { align: "center", fontSize: 11, bold: i === active,
         color: i === active ? sc.on : sc.onVar });
     });
   };
-  // tabs: labels with a 3 dp indicator under the active one (the indicator slides)
+  // tabs: labels with a 3 dp indicator under the active one (one name per tab: it fades through)
   k.tabs = (s, x, y, w, labels, active) => {
     const tw = w / labels.length;
     labels.forEach((l, i) => k.T(s, `!!tab${i}`, l, x + i * tw, y, tw, 0.42, { align: "center", valign: "middle", fontSize: 14,
       bold: i === active, color: i === active ? sc.primary : sc.onVar }));
     s.addShape(S.LINE, { objectName: "!!tabRule", x, y: y + 0.48, w, h: 0, line: { color: sc.outVar, width: 1 } });
-    k.box(s, "!!tabInd", x + active * tw + tw * 0.22, y + 0.44, tw * 0.56, 0.06, sc.primary, { r: 0.03 });
+    k.box(s, `!!tabInd${active}`, x + active * tw + tw * 0.22, y + 0.44, tw * 0.56, 0.06, sc.primary, { r: 0.03 });
   };
   // wavy linear progress (M3 Expressive): wave indicator, a gap, the flat track, a stop dot at the end
   k.wavy = (s, name, x, y, w, frac, o = {}) => {

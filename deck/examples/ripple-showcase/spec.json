@@ -1,14 +1,13 @@
 {
-  "default_ms": 1500,
+  "default_ms": 1100,
   "slides": {
     "1": {"ms": 800, "auto_ms": 900},
-    "2": {"ms": 1500},
-    "3": {"ms": 1750},
-    "5": {"ms": 1250},
-    "8": {"ms": 1750},
-    "10": {"ms": 1750},
-    "11": {"ms": 1750}
+    "2": {"ms": 900},
+    "3": {"ms": 1200},
+    "8": {"ms": 1200},
+    "11": {"ms": 1200}
   },
+  "transform": {"fade_ms": 300, "stagger_ms": 30, "max_stagger_ms": 240},
   "round_prefix": "!!s-",
   "round_adj": 6000,
   "round_caps": ["!!prog"],
