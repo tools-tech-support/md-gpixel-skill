@@ -8,7 +8,7 @@ Keep the header, outer surface and action positions steady while the variable co
 
 Use a fixed, local soft mask where a track enters and leaves. Its settled text sits wholly inside the opaque part, and the control's border stays outside the mask. Don't soften the whole interface, blur every transition or use a mask to hide bad resting geometry. A row changing height needs something else: fade its content while its space opens or closes, so the moving edge never slices readable ink.
 
-`examples/choreography/` shows a cursorless checkout changing market. Its frame and product stay put while the currency, price, method and address respond. The comparison beside it uses the same layout and movement with every start at once, so timing is the only variable. Read it as one possible sequence, not a required checkout style or timing preset.
+A cursorless checkout changing market is the model case: its frame and product stay put while the currency, price, method and address respond, each starting a beat after the one it depends on. With every start at once the same layout and movement read as noise, so timing is the variable. It is one possible sequence, not a required checkout style or timing preset.
 
 ## Timing has different jobs
 

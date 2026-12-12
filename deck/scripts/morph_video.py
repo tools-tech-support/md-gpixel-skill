@@ -2,7 +2,7 @@
 #   python3 morph_video.py deck.pptx out.mp4 [spec.json] [--hold 1.8] [--fps 30] [--width 1280]
 # It reads the slides the way PowerPoint's Morph sees them: objects with the same name on two slides
 # are tweened (position, size, rotation, fill, line, transparency, geometry), different text or pictures
-# cross-fade, unpaired objects fade out / in; then the entrances from spec.json (fade + rise, staggered)
+# cross-fade, unpaired objects fade out / in; then the entrances written in the slide (fade, or fade + rise)
 # play. Covers what pptxgenjs writes (rect, roundRect, ellipse, pie, blockArc, donut, triangle, custom geometry
 # with the same point count morphs point by point, pictures, text boxes). It is a preview: PowerPoint's own export (deck/scripts/export_video.ps1) is the reference.
 # Needs: Python 3, node + the repo's playwright-core and a Chrome (CHROME_PATH), ffmpeg.
@@ -128,7 +128,15 @@ def parse(pptx):
                         o["text"] = {"anchor": bp.get("anchor", "t") if bp is not None else "t", "paras": paras,
                                      "pad": [ins("tIns", 45720), ins("rIns", 91440), ins("bIns", 45720), ins("lIns", 91440)]}
             objs.append(o)
-        slides.append({"bg": color(bg) if bg is not None else ["FFFFFF", 1], "dur": int(dur.group(1)) / 1000.0 if dur else (0.0 if "p159:morph" not in raw else 1.5),
+        idn = {o["id"]: o["name"] for o in objs}
+        ent = {}
+        for m in re.finditer(r'presetClass="entr"[^>]*>\s*<p:stCondLst><p:cond delay="(\d+)"/>.*?<p:spTgt spid="(\d+)"/>.*?filter="fade"><p:cBhvr><p:cTn id="\d+" dur="(\d+)"', raw, re.S):
+            nm = idn.get(m.group(2))
+            if nm: ent[nm] = {"delay": int(m.group(1)) / 1000.0, "fd": int(m.group(3)) / 1000.0, "dur": 0.0, "dx": 0.0, "dy": 0.0}
+        for m in re.finditer(r'presetClass="path"[^>]*>\s*<p:stCondLst><p:cond delay="\d+"/>.*?path="M (\S+) (\S+) L 0 0 E".*?dur="(\d+)".*?spid="(\d+)"', raw, re.S):
+            nm = idn.get(m.group(4))
+            if nm in ent: ent[nm].update(dx=float(m.group(1)), dy=float(m.group(2)), dur=int(m.group(3)) / 1000.0)
+        slides.append({"ent": ent, "bg": color(bg) if bg is not None else ["FFFFFF", 1], "dur": int(dur.group(1)) / 1000.0 if dur else (0.0 if "p159:morph" not in raw else 1.5),
                        "adv": int(adv.group(1)) / 1000.0 if adv else None, "objs": objs})
     return {"W": W, "H": H, "slides": slides, "media": media}
 
@@ -210,17 +218,20 @@ function render(t){ // t seconds on the timeline
   const bgA=prev?toC(prev.bg):toC(sl.bg), bgB=toC(sl.bg); S.style.background=css(mixRGBA(bgA,bgB,e));
   const B=sl.objs.map(prep);
   const ent=(seg.ent||{});
-  const entOp=(name)=>{ const en=ent[name]; if(!en) return [1,0,0]; const lt=local-sl.dur-en.delay; const p=Math.max(0,Math.min(1,lt/en.dur));
-    return [Math.max(0,Math.min(1,lt/0.25)), en.dx*(1-dec(p)), en.dy*(1-dec(p))]; };
+  const entOp=(name)=>{ const en=ent[name]; if(!en) return [1,0,0]; const lt=local-sl.dur-en.delay; const p=en.dur>0?Math.max(0,Math.min(1,lt/en.dur)):1;
+    return [Math.max(0,Math.min(1,lt/(en.fd||0.25))), en.dx*(1-dec(p)), en.dy*(1-dec(p))]; };
   if(!prev||tr>=1){ B.forEach(o=>{ const [op,dx,dy]=entOp(o.name); draw(Object.assign({},o,{x:o.x+dx*D.W,y:o.y+dy*D.H}),op); }); return; }
   const A=prev.objs.map(prep), {map,gone}=pairs(A,B);
-  gone.forEach(i=>draw(A[i],1-e));
-  B.forEach((b,bi)=>{ if(map.has(bi)){ const a=A[map.get(bi)], m=mix(a,b,e);
+  // layer order: an outgoing object stays just above the paired object that sat below it on its own slide
+  const inv=new Map([...map].map(([bi,ai])=>[ai,bi])), Q=[];
+  gone.forEach(i=>{ let j=i-1; while(j>=0&&!inv.has(j)) j--; Q.push({z:(j>=0?inv.get(j)+0.5:-1)+i/1e4, f:()=>draw(A[i],1-e)}); });
+  B.forEach((b,bi)=>Q.push({z:bi, f:()=>{ if(map.has(bi)){ const a=A[map.get(bi)], m=mix(a,b,e);
       if(a.img&&b.img&&a.img!==b.img){ draw(Object.assign({},m,{img:a.img}),1-e); draw(Object.assign({},m,{img:b.img}),e); }
       else if(a.img||b.img){ draw(Object.assign({},m,{img:(b.img||a.img)}),1); }
       else if(JSON.stringify(a.text)!==JSON.stringify(b.text)){ if(a.text){draw(Object.assign({},m,{text:a.text,tbox:{w:a.w,h:a.h},fill:null,line:null}),1-e);} draw(Object.assign({},m,{text:b.text,tbox:{w:b.w,h:b.h},textOp:e}),1); }
       else draw(Object.assign({},m,{text:b.text}),1); }
-    else { if(ent[b.name]) return; draw(b,e); } });
+    else { if(ent[b.name]) return; draw(b,e); } }}));
+  Q.sort((p,q)=>p.z-q.z).forEach(q=>q.f());
 }
 const TL=__TL__;
 window.render=render; window.TOTAL=__TOTAL__;
@@ -236,13 +247,14 @@ def main():
     tl, t = [], 0.0
     for i, s in enumerate(d["slides"]):
         e = ents.get(str(i + 1))
-        entmap, extra = {}, 0.0
-        if e:
+        entmap, extra = dict(s.get("ent") or {}), 0.0  # entrances as written in the slide (morph.py)
+        if e and not entmap:
             for j, grp in enumerate(e.get("names", [])):
                 dl = j * e.get("stagger_ms", 250) / 1000.0
                 for nm in ([grp] if isinstance(grp, str) else grp):  # a group shares one delay
-                    entmap[nm] = {"delay": dl, "dur": e.get("dur_ms", 500) / 1000.0, "dx": e.get("dx", 0), "dy": e.get("dy", 0.04)}
-                extra = max(extra, dl + e.get("dur_ms", 500) / 1000.0)
+                    entmap[nm] = {"delay": dl, "fd": 0.25, "dur": e.get("dur_ms", 500) / 1000.0, "dx": e.get("dx", 0), "dy": e.get("dy", 0.04)}
+        for en in entmap.values():
+            extra = max(extra, en["delay"] + max(en["fd"], en["dur"]))
         dur = s["dur"] if i > 0 else 0.0
         stay = (s["adv"] if s["adv"] is not None else hold) + extra
         tl.append({"slide": i, "start": t, "ent": entmap})

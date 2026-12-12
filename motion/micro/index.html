@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>20 micro-transitions · Material motion</title>
+<link rel="stylesheet" href="micro.css">
+</head>
+<body>
+<!-- 20 micro-transitions in Material motion. Each card plays by itself (add ?auto=0 to stop that) and answers
+     to hover / click. Tokens, springs and the Material pattern behind each one: README.md next to this file. -->
+<svg width="0" height="0" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+  <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
+<main class="page">
+  <header><h1><b>20</b> micro-transitions</h1><p>Material motion: M3 easing and durations, expressive springs, container transform, fade through, shape morph.</p></header>
+  <div class="grid">
+
+    <section class="mt tilt" data-demo="tilt"><div class="stage"><div class="card"><small>Today</small><strong>1,482</strong></div></div>
+      <div class="cap"><b>01</b><h3>3D tilt</h3><span>pointer · emphasized</span></div></section>
+
+    <section class="mt num" data-demo="num"><div class="stage"><div class="val"></div><div class="lbl">items in this branch</div></div>
+      <div class="cap"><b>02</b><h3>Number pop-in</h3><span>stagger · emph. decelerate</span></div></section>
+
+    <section class="mt swap" data-demo="swap"><div class="stage"><button class="btn"><i class="spin off"></i><span class="lab"><span>Save changes</span></span></button></div>
+      <div class="cap"><b>03</b><h3>Text state swaps</h3><span>shared axis Y · spring</span></div></section>
+
+    <section class="mt confetti" data-demo="confetti"><div class="stage"><button class="btn">Complete task</button></div>
+      <div class="cap"><b>04</b><h3>Confetti burst</h3><span>expressive shapes · spring</span></div></section>
+
+    <section class="mt goo" data-demo="goo"><div class="stage"><div style="position:relative">
+      <div class="wrap"><i class="act" style="--ty:-110px;--dl:60ms"></i><i class="act" style="--ty:-60px;--dl:0ms"></i>
+        <button class="fab" aria-label="Add"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+      <div class="icons"><i style="--ty:-110px;--dl:60ms"></i><i style="--ty:-60px;--dl:0ms"></i></div></div></div>
+      <div class="cap"><b>05</b><h3>Gooey plus reveal</h3><span>FAB menu · shape morph</span></div></section>
+
+    <section class="mt icon" data-demo="icon"><div class="stage"><button class="ib" aria-label="Play">
+      <svg class="a" width="30" height="30" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg class="b" width="30" height="30" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button></div>
+      <div class="cap"><b>06</b><h3>Icon swap</h3><span>rotate + fade · shape morph</span></div></section>
+
+    <section class="mt check" data-demo="check"><div class="stage"><svg viewBox="0 0 96 96"><circle class="fill" cx="48" cy="48" r="40"/><circle class="ring" cx="48" cy="48" r="40"/>
+      <path class="tick" d="M31 49 l12 12 l22 -24"/></svg><div class="msg">Payment received</div></div>
+      <div class="cap"><b>07</b><h3>Success check</h3><span>progress → fill → draw</span></div></section>
+
+    <section class="mt avatars" data-demo="avatars"><div class="stage"><div class="row"></div><div class="tip">5 people on shift</div></div>
+      <div class="cap"><b>08</b><h3>Avatar group hover</h3><span>stagger · spring</span></div></section>
+
+    <section class="mt stack" data-demo="stack"><div class="stage"><div class="deck">
+      <div class="c" style="background:var(--tc);color:var(--on-tc);--y:-20px;--s:.84;--fx:-84px;--fr:-9deg;--fy:6px">Till</div>
+      <div class="c" style="background:var(--sc);color:var(--on-sc);--y:-10px;--s:.92;--fx:84px;--fr:9deg;--fy:6px">Night</div>
+      <div class="c" style="background:var(--pc);color:var(--on-pc);--y:0px;--s:1;--fx:0px;--fr:0deg;--fy:-6px">Home board</div></div></div>
+      <div class="cap"><b>09</b><h3>Card stack hover</h3><span>fan out · spring</span></div></section>
+
+    <section class="mt shake" data-demo="shake"><div class="stage"><div class="field"><div class="box"><label>Branch code</label><span>e.g. 0412</span></div><div class="hint">Enter the 4-digit branch code</div></div></div>
+      <div class="cap"><b>10</b><h3>Error state shake</h3><span>error role · one shake</span></div></section>
+
+    <section class="mt clear" data-demo="clear"><div class="stage"><div class="box"><label>Search</label><div class="txt"></div>
+      <button class="x" aria-label="Clear"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
+      <div class="cap"><b>11</b><h3>Input clear with dissolve</h3><span>letters dissolve · label settles</span></div></section>
+
+    <section class="mt skel" data-demo="skel"><div class="stage"><div class="list"></div></div>
+      <div class="cap"><b>12</b><h3>Skeleton loader and reveal</h3><span>fade through</span></div></section>
+
+    <section class="mt reveal" data-demo="reveal"><div class="stage"><div class="t"></div></div>
+      <div class="cap"><b>13</b><h3>Text reveal</h3><span>line mask · emph. decelerate</span></div></section>
+
+    <section class="mt shimmer" data-demo="shimmer"><div class="stage"><div class="t">Writing the summary…</div><div class="sub">tonal sweep, 1.8 s, while it works</div></div>
+      <div class="cap"><b>14</b><h3>Shimmer text</h3><span>loading · standard</span></div></section>
+
+    <section class="mt organic" data-demo="organic"><div class="stage"><div class="blob"></div><div class="lbl">Thinking</div></div>
+      <div class="cap"><b>15</b><h3>Organic shimmer</h3><span>expressive shape · tonal light</span></div></section>
+
+    <section class="mt menu" data-demo="menu"><div class="stage"><div class="box">
+      <div class="head">Sort: Newest<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="it sel" style="--dl:0ms">Newest</div><div class="it" style="--dl:30ms">Oldest</div><div class="it" style="--dl:60ms">Highest total</div></div></div>
+      <div class="cap"><b>16</b><h3>Dropdown menu morph</h3><span>container transform</span></div></section>
+
+    <section class="mt toast" data-demo="toast"><div class="stage"><div class="src">Bill 0412 archived</div><div class="bar">Moved to archive<b>Undo</b></div></div>
+      <div class="cap"><b>17</b><h3>Toast open / close</h3><span>snackbar · enter / exit</span></div></section>
+
+    <section class="mt like" data-demo="like"><div class="stage"><button class="lb"><span class="heart"><i class="ringb"></i>
+      <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></span>
+      <span class="cnt"><span>128</span><span>129</span></span></button></div>
+      <div class="cap"><b>18</b><h3>Like button</h3><span>spring fill · burst · roll</span></div></section>
+
+    <section class="mt more" data-demo="more"><div class="stage"><a class="lm" href="#more">Learn more<svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <div class="cap"><b>19</b><h3>Learn more hover</h3><span>state layer grows · spring</span></div></section>
+
+    <section class="mt cbx" data-demo="cbx"><div class="stage"><label class="row"><span class="b"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Notify me</label></div>
+      <div class="cap"><b>20</b><h3>Checkbox check</h3><span>fill · the check draws itself</span></div></section>
+
+  </div>
+</main>
+<script src="micro.js"></script>
+</body>
+</html>

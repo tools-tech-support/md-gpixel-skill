@@ -2,13 +2,14 @@
 
 An 8-slide product tour for the same made-up app, walked with a Material circular progress "dial". Open
 [`dial-showcase.pptx`](dial-showcase.pptx) in PowerPoint (Microsoft 365 or 2019+); every slide advances on click,
-and on slide 2 the agenda rows fade up by themselves after the Morph. Guide: [`DECK.md`](../../../DECK.md).
+and on slide 2 the agenda rows fade in by themselves after the Morph. Guide: [`DECK.md`](../../../DECK.md).
 
-| Slides | Move | Material pattern |
+| Slides | Transform | Material pattern |
 | --- | --- | --- |
-| 1 → 2 | the hero card collapses into the top app bar; the dial comes out from behind it; the four agenda rows fade up one by one | container transform, entrance stagger |
-| 2 → 3 → 6 | per part: the wavy arc gains a quarter, the hub shape-morphs (cookie, clover, sunny, flower) and turns 90°, the rail indicator slides, the card leaves up while the next rises, the stat card changes in place | progress, shape morph, navigation rail, shared axis |
-| 6 → 7 | the arc closes into a full circle; the hub becomes a circle with a check; four done chips | progress, chips |
+| 1 → 2 | the hero card collapses into the top app bar; the dial stays where it is; the four agenda rows fade in one by one | container transform, entrance stagger |
+| 2 → 3 | the first agenda row's surface becomes the content card; the other rows fade out | container transform |
+| 3 → 4 → 6 | per part: the wavy arc gains a quarter, the hub shape-morphs (cookie, clover, sunny, flower) in place, the rail indicator of the new item fades in; the card stays and its content fades through | progress, shape morph, navigation rail, fade through |
+| 6 → 7 | the arc closes into a full circle; the hub becomes a circle with a check; the card widens into the summary with done chips | progress, container transform, chips |
 | 7 → 8 | the top app bar grows back into the hero card | container transform |
 
 The motion idea comes from a Morph template with a turning wheel, a cover banner and a card stack; each became a

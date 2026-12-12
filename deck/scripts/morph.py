@@ -9,11 +9,19 @@
 #    "entrances": {"2": {"names": ["!!lab0", ["!!row1", "!!row1T"]], "stagger_ms": 250, "dur_ms": 500, "dx": 0, "dy": 0.04}},
 #        after the slide's Morph, these objects fade in and glide from (dx, dy) (fractions of the slide) to their
 #        place, one after another, with no click (the "fade-up stagger" PowerPoint writes as Fade + a motion path)
-#    "round_caps": ["!!prog"]}                 # shapes whose name starts with one of these get round line caps
+#    "round_caps": ["!!prog"],                 # shapes whose name starts with one of these get round line caps
 #        (wavy progress indicators: pptxgenjs cannot set the cap itself)
+#    "transform": {"fade_ms": 300, "stagger_ms": 30, "max_stagger_ms": 240}}
+#        the transform grammar (DECK.md, "Motion is transform"): content (text, pictures) never travels, scales
+#        or cross-fades. A content object whose box or words change from the slide before is renamed "name~N", so Morph does
+#        not pair it: the old one fades out while its container transforms, and every new piece of content
+#        (and every new shape that is not a surface) fades in AFTER the Morph (Material "fade through" inside
+#        a container transform), in reading order. New surfaces fade in during the Morph.
 # Markup = what PowerPoint itself writes: p159:morph byObject inside mc:AlternateContent, fade fallback
 # for viewers without Morph (LibreOffice, Keynote, PowerPoint 2016 and older).
-import json, re, sys, zipfile
+import json, os, re, sys, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pptx_objs import objects, same_box
 
 src, dst = sys.argv[1], sys.argv[2]
 spec = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
@@ -45,7 +53,8 @@ def round_caps(x):
         return re.sub(r'<a:ln(?![^>]*\bcap=)(\s|>)', r'<a:ln cap="rnd"\1', sp)
     return re.sub(r'<p:sp>.*?</p:sp>', fix, x, flags=re.S)
 
-def timing(x, e):
+def entrance_items(x, e):
+    """explicit spec entrances -> [(spid, delay_ms, fade_ms, move_ms, dx, dy)]"""
     ids = {}
     for m in re.finditer(r'<p:cNvPr id="(\d+)" name="([^"]*)"', x):
         ids.setdefault(m.group(2), m.group(1))
@@ -53,31 +62,34 @@ def timing(x, e):
     groups = [[n] if isinstance(n, str) else list(n) for n in e.get("names", [])]
     steps = [[ids[n] for n in g if n in ids] for g in groups]
     steps = [g for g in steps if g]
-    if not steps:
-        return ""
     st, du, dx, dy = e.get("stagger_ms", 250), e.get("dur_ms", 500), e.get("dx", 0), e.get("dy", 0.04)
+    return [(spid, gi * st, e.get("fade_ms", 250), du, dx, dy) for gi, g in enumerate(steps) for spid in g]
+
+def timing(items):
+    if not items:
+        return ""
     cid = [4]
     def nid():
         cid[0] += 1; return cid[0]
-    pars = []
-    items = [spid for g in steps for spid in g]
-    for spid, i in ((spid, gi) for gi, g in enumerate(steps) for spid in g):
-        d = i * st
+    pars, bld = [], []
+    for spid, d, fd, du, dx, dy in items:
         a, b = nid(), nid()
         pars.append(f'<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="withEffect">'
                     f'<p:stCondLst><p:cond delay="{d}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="{b}" dur="1" fill="hold">'
                     '<p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>'
                     f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
                     '<p:to><p:strVal val="visible"/></p:to></p:set>'
-                    f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="250"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+                    f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{nid()}" dur="{fd}"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
                     '</p:childTnLst></p:cTn></p:par>')
-        pars.append(f'<p:par><p:cTn id="{nid()}" presetID="42" presetClass="path" presetSubtype="0" decel="100000" fill="hold" grpId="1" nodeType="withEffect">'
-                    f'<p:stCondLst><p:cond delay="{d}"/></p:stCondLst><p:childTnLst>'
-                    f'<p:animMotion origin="layout" path="M {dx} {dy} L 0 0 E" pathEditMode="relative" rAng="0" ptsTypes="AA"><p:cBhvr>'
-                    f'<p:cTn id="{nid()}" dur="{du}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
-                    '<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
-                    '</p:childTnLst></p:cTn></p:par>')
-    bld = "".join(f'<p:bldP spid="{s_}" grpId="0"/><p:bldP spid="{s_}" grpId="1"/>' for s_ in items)
+        bld.append(f'<p:bldP spid="{spid}" grpId="0"/>')
+        if dx or dy:
+            pars.append(f'<p:par><p:cTn id="{nid()}" presetID="42" presetClass="path" presetSubtype="0" decel="100000" fill="hold" grpId="1" nodeType="withEffect">'
+                        f'<p:stCondLst><p:cond delay="{d}"/></p:stCondLst><p:childTnLst>'
+                        f'<p:animMotion origin="layout" path="M {dx} {dy} L 0 0 E" pathEditMode="relative" rAng="0" ptsTypes="AA"><p:cBhvr>'
+                        f'<p:cTn id="{nid()}" dur="{du}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
+                        '<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'
+                        '</p:childTnLst></p:cTn></p:par>')
+            bld.append(f'<p:bldP spid="{spid}" grpId="1"/>')
     return ('<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
             '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
             '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
@@ -85,7 +97,35 @@ def timing(x, e):
             '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>'
             '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
             '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
-            f'</p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>{bld}</p:bldLst></p:timing>')
+            f'</p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>{"".join(bld)}</p:bldLst></p:timing>')
+
+TRANS = spec.get("transform")
+if TRANS is True:
+    TRANS = {}
+
+def transform(n, x, prev):
+    """rename content that would travel; return (x, items) with a fade-in for every new piece of content"""
+    if TRANS is None or prev is None:
+        return x, []
+    pv = {o["name"]: o for o in prev}
+    base = {re.sub(r"~\d+$", "", o["name"]): o for o in prev}  # a renamed object pairs again where it stays put
+    objs = objects(x)
+    for o in reversed(objs):  # back to front so spans stay valid
+        p = pv.get(o["name"]) or base.get(o["name"])
+        if not ((o["content"] or (p is not None and p["content"])) and o["name"].startswith("!!") and p is not None):
+            continue
+        # content stays paired only where it stays put with the same words; new words fade through
+        to = p["name"] if same_box(o["box"], p["box"]) and o["text"] == p["text"] else f'{o["name"]}~{n}'
+        if to != o["name"]:
+            a, b = o["span"]
+            x = x[:a] + x[a:b].replace(f'name="{o["name"]}"', f'name="{to}"', 1) + x[b:]
+    objs = objects(x)
+    # new content, and new shapes that are not surfaces (expressive shapes, markers, lines), fade in after the
+    # Morph; new surfaces (rect / rounded rect) fade in during it, so they are there when their content arrives
+    new = [o for o in objs if o["name"] not in pv and (o["content"] or o["geom"] not in ("rect", "roundRect"))]
+    new.sort(key=lambda o: (round(o["box"][1] / 0.4), o["box"][0]))
+    fd, st, mx = TRANS.get("fade_ms", 300), TRANS.get("stagger_ms", 30), TRANS.get("max_stagger_ms", 240)
+    return x, [(o["id"], min(i * st, mx), fd, 0, 0, 0) for i, o in enumerate(new)]
 
 def round_pics(x):
     if not PREFIX:
@@ -101,24 +141,33 @@ def round_pics(x):
 
 zin = zipfile.ZipFile(src)
 zout = zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED)
-done = 0
+slide_parts = sorted([i_.filename for i_ in zin.infolist() if re.match(r"ppt/slides/slide\d+\.xml$", i_.filename)],
+                     key=lambda f: int(re.findall(r"\d+", f)[0]))
+out, prev, renamed = {}, None, 0
+for f in slide_parts:  # in slide order: the transform grammar compares each slide with the one before
+    n = int(re.findall(r"\d+", f)[0])
+    x = zin.read(f).decode("utf-8")
+    x = re.sub(r'<mc:AlternateContent\b(?:(?!</mc:AlternateContent>).)*?<p:transition\b.*?</mc:AlternateContent>', "", x, flags=re.S)
+    x = re.sub(r'<p:transition\b.*?</p:transition>|<p:transition\b[^>]*/>', "", x, flags=re.S)
+    x = round_pics(x)
+    x = round_caps(x)
+    before = len(re.findall(r'name="!![^"]*~\d+"', x))
+    x, items = transform(n, x, prev)
+    renamed += len(re.findall(r'name="!![^"]*~\d+"', x)) - before
+    prev = objects(x)
+    if n in ENTR:  # explicit entrances win for their objects
+        ex = entrance_items(x, ENTR[n])
+        taken = {it[0] for it in ex}
+        items = ex + [it for it in items if it[0] not in taken]
+    tr = transition(n)
+    if items and "<p:timing" not in x:
+        tr += timing(items)
+    # schema order: cSld, clrMapOvr, transition, timing, extLst
+    x = x.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + tr, 1) if "</p:clrMapOvr>" in x else x.replace("</p:cSld>", "</p:cSld>" + tr, 1)
+    out[f] = x.encode("utf-8")
 for info in zin.infolist():
     if info.filename.endswith("/"):  # folder entries: cloud services (OneDrive, SharePoint) refuse to co-edit such files
         continue
-    data = zin.read(info.filename)
-    m = re.match(r"ppt/slides/slide(\d+)\.xml$", info.filename)
-    if m:
-        x = data.decode("utf-8")
-        x = re.sub(r'<mc:AlternateContent\b(?:(?!</mc:AlternateContent>).)*?<p:transition\b.*?</mc:AlternateContent>', "", x, flags=re.S)
-        x = re.sub(r'<p:transition\b.*?</p:transition>|<p:transition\b[^>]*/>', "", x, flags=re.S)
-        x = round_pics(x)
-        x = round_caps(x)
-        tr = transition(int(m.group(1)))
-        if int(m.group(1)) in ENTR and "<p:timing" not in x:
-            tr += timing(x, ENTR[int(m.group(1))])
-        # schema order: cSld, clrMapOvr, transition, timing, extLst
-        x = x.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + tr, 1) if "</p:clrMapOvr>" in x else x.replace("</p:cSld>", "</p:cSld>" + tr, 1)
-        data = x.encode("utf-8"); done += 1
-    zout.writestr(info, data)
+    zout.writestr(info, out.get(info.filename, zin.read(info.filename)))
 zout.close()
-print("morph", dst, "slides", done)
+print("morph", dst, "slides", len(out), "content renamed to fade", renamed)

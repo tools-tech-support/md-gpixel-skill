@@ -4,6 +4,7 @@ import { examples, groups } from './catalog'
 import './viewer.css'
 
 function Viewer() {
+  if (!examples.length) return <main style={{ padding: 32, font: '16px system-ui' }}>No scenes yet. Add <code>scenes/&lt;name&gt;/index.tsx</code> (STAGE.md, Workflow step 4) and it appears here.</main>
   const initial = new URLSearchParams(location.search).get('example')
   const [name, setName] = useState(examples.some(e => e.id === initial) ? initial! : examples[0].id)
   const [phone, setPhone] = useState(false)
@@ -82,7 +83,7 @@ function Viewer() {
         <button disabled={transportDisabled} onClick={() => { setPlaying(false); send({ step: true }) }} title="Advance one frame">Step</button><button onClick={() => replay(n => n + 1)}>Replay</button>
       </div><div className="pg-time"><output aria-label="Current time">{((still || staticScene ? 0 : elapsed) / 1000).toFixed(2)}<span>s</span></output><select aria-label="Playback speed" value={speed} disabled={transportDisabled} onChange={e => setSpeed(Number(e.target.value))}><option value={0.25}>¼×</option><option value={0.5}>½×</option><option value={1}>1×</option><option value={2}>2×</option></select></div></div>
     </section>
-    <section className="pg-caption"><div><h2>{selected.name}</h2><p>{selected.note}</p></div><code>{name === 'contrasts' ? 'teaching/contrasts.tsx' : `examples/${name}/`}</code></section>
+    <section className="pg-caption"><div><h2>{selected.name}</h2><p>{selected.note}</p></div><code>{`scenes/${name}/`}</code></section>
     <footer className="pg-footer"><span>{still ? 'The reduced-motion poster is shown.' : staticScene ? 'This example is static.' : 'Pause playback to step through individual frames.'}</span></footer>
   </main>
 }

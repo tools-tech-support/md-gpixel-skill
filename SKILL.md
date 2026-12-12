@@ -1,6 +1,6 @@
 ---
 name: md-gpixel
-description: MD-GPixel — one design skill for real interfaces, product illustrations and decks. Material mode designs, implements, modernizes and reviews production UI with Material 3 and Material 3 Expressive (theming, tokens, expressive components, motion, adaptive layouts, Compose/Flutter/Web mapping, accessibility). Stage mode builds faux product UI that looks real — stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and CSS — and films it to check it. The Dashboard category builds admin, analytics and report dashboards, studied with the Craft Anything MCP tools and finished in the project's Material theme. The Deck category builds PowerPoint decks that move with Morph (ripple openers, objects that glide in, zooms, hopping markers, carousels) and checks the transitions by script. Use for any UI design, Material Design, dashboard, mockup, product demo, hero or feature card, slide deck with Morph, or interface review; use both modes together for a polished demo of a Material app.
+description: MD-GPixel — one design skill for real interfaces, product illustrations and decks. Material mode designs, implements, modernizes and reviews production UI with Material 3 and Material 3 Expressive (theming, tokens, expressive components, motion, adaptive layouts, Compose/Flutter/Web mapping, accessibility). Stage mode builds faux product UI that looks real — stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and CSS — and films it to check it. The Dashboard category builds admin, analytics and report dashboards, studied with the Craft Anything MCP tools and finished in the project's Material theme. The Deck category builds PowerPoint decks whose Morph transitions are Material transforms (container transform, fade through, shape morph) and checks them by script. Use for any UI design, Material Design, dashboard, mockup, product demo, hero or feature card, slide deck with Morph, or interface review; use both modes together for a polished demo of a Material app.
 license: MIT
 compatibility: Agent Skills-compatible clients. Material mode has no runtime dependencies (optional Python helpers). Stage mode needs Node 20.19+ and `npm install` in this folder for its preview and filming tools. The Dashboard category uses the Craft Anything MCP tools; its helper scripts need Node and the Craft Anything CLI.
 metadata:
@@ -31,7 +31,7 @@ A dashboard is Material mode with a fixed flow: **frame** the question it answer
 
 ## Deck category
 
-A deck is Material mode on slides with Stage's motion rule (every movement has a cause): **story** as beats with the object that carries the eye, **look** from Material roles with one expressive shape, **names** that pair objects across slides (`!!name`), **parking** of what comes next just off the edge, then **post-process** (`deck/scripts/harden.py`, `morph.py`) and **check** (`check_morph.py`, a contact sheet, a play in PowerPoint). Every object is a Material component or an M3 Expressive shape from the kit `deck/lib/m3deck.cjs`, and outside motion ideas are harmonised into Material transition patterns, never pasted beside them. [`DECK.md`](DECK.md) has the Material motion vocabulary (press ripple, container transform, shared axis, shape morph, growing progress, sliding indicators, colour per chapter), three example styles (`deck/examples/ripple-showcase`, `dial-showcase`, `harmony`) and `deck/scripts/morph_video.py` for a preview video.
+A deck is Material mode on slides with Stage's motion rule (every movement has a cause): **story** as beats with the object that carries the eye, **look** from Material roles with one expressive shape, **names** that pair objects across slides (`!!name`), **transform** (surfaces transform at every slide change, content fades through, nothing travels or bounces), then **post-process** (`deck/scripts/harden.py`, `morph.py`) and **check** (`check_morph.py` with its transform audit, a contact sheet, a play in PowerPoint). Every object is a Material component or an M3 Expressive shape from the kit `deck/lib/m3deck.cjs`, and outside motion ideas are harmonised into Material transition patterns, never pasted beside them. [`DECK.md`](DECK.md) has the Material motion vocabulary (container transform, fade through, shape morph in place, press ripple, progress that grows from its start, colour per chapter), three example styles (`deck/examples/ripple-showcase`, `dial-showcase`, `harmony`) and `deck/scripts/morph_video.py` for a preview video.
 
 ## Both modes together
 
@@ -39,11 +39,11 @@ A Stage scene of a Material 3 Expressive product. Material decides **what the pr
 
 1. **Look first, from Material.** Build a small token set from `material/references/design-foundations.md` and `material/references/expressive-principles.md`: a tonal palette (primary, secondary, tertiary, surface containers), the type scale, a shape scale with one expressive shape used for emphasis, and the state-layer opacities. Map those tokens onto the kit's CSS tokens (`references/looks.md`) the way you would map any product's look.
 2. **Pick one expressive lever per scene.** A shape morph on the pressed control, a container that grows into the next screen, a hero number in display type — one, with a reason. Everything else stays in quiet surface tones (Stage's restraint rules still apply).
-3. **Frame with Stage.** Start from the closest gold example and crop with `references/framing.md`. A still is filmed with `--still` until film reports no issues.
+3. **Frame with Stage.** Crop with `references/framing.md`. A still is filmed with `--still` until film reports no issues.
 4. **Animated scenes only: choreograph and rehearse.** Script beats with the `Act` API and film with `--gate` until the rehearsal passes. Every transition follows Material's motion rules: a cause, a meaning, and a reduced-motion poster (`material/references/motion-and-feedback.md`, `references/motion.md`).
 5. **Never claim the scene is the shipped app.** It is an illustration; real implementation goes through Material mode's workflow and verification.
 
-The examples `examples/gpixel-m3-card` (still) and `examples/gpixel-m3-demo` (animated) are the reference for this combined mode.
+The 20 micro-transitions in `motion/micro/` (a gallery with the Material pattern behind each) are the reference for small motion in this combined mode.
 
 ## Shared rules
 
@@ -54,7 +54,8 @@ The examples `examples/gpixel-m3-card` (still) and `examples/gpixel-m3-demo` (an
 
 ## Folder map
 
-- `MATERIAL.md`, `material/` — Material mode guide, references, templates, examples and Python helpers.
+- `MATERIAL.md`, `material/` — Material mode guide, references, templates and Python helpers.
 - `DASHBOARD.md`, `dashboard/` — Dashboard category guide, the five-dashboard pattern study, Craft Anything study instructions, the finish pass and Node scripts (study runner, static server, token audit).
 - `DECK.md`, `deck/` — Deck category guide, Morph post-process, checks and preview video (`deck/scripts`), and the Material You deck kit (`deck/lib`), and three example decks (Ripple, Dial, Harmony).
-- `STAGE.md`, `kit/`, `examples/`, `references/`, `teaching/`, `playground/`, `scripts/` — Stage mode guide, React kit, gold examples, rules, bad/good pairs, preview app and filming tools.
+- `STAGE.md`, `kit/`, `references/`, `playground/`, `scripts/` — Stage mode guide, React kit, rules, preview app (your scenes go in `scenes/`) and filming tools.
+- `motion/micro/` — 20 micro-transitions in Material motion: an HTML/CSS gallery, the pattern and tokens behind each, a preview video.

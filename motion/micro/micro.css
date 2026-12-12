@@ -1,0 +1,264 @@
+/* 20 micro-transitions in Material motion (motion/micro/README.md).
+   Material 3 tokens only: colour roles, the M3 easing and duration scale, and two expressive springs
+   (--spring-fast, --spring-default are written by micro.js as CSS linear() curves from the M3 spring specs). */
+:root {
+  --primary: #0061A4; --on-primary: #FFFFFF; --pc: #D1E4FF; --on-pc: #001D36;
+  --secondary: #535F70; --sc: #D7E3F7; --on-sc: #101C2B;
+  --tertiary: #006A6A; --tc: #B6EDEC; --on-tc: #002020;
+  --error: #BA1A1A; --ec: #FFDAD6; --on-ec: #410002;
+  --surface: #F8F9FF; --lowest: #FFFFFF; --low: #F2F3FA; --cont: #ECEEF4; --high: #E6E8EE; --highest: #E0E2E8;
+  --on: #191C20; --on-var: #42474E; --outline: #73777F; --out-var: #C3C7CF;
+  --inv: #2E3135; --on-inv: #EFF0F7; --inv-primary: #9ECAFF;
+  /* M3 easing */
+  --emph: cubic-bezier(.2, 0, 0, 1);
+  --emph-dec: cubic-bezier(.05, .7, .1, 1);
+  --emph-acc: cubic-bezier(.3, 0, .8, .15);
+  --std: cubic-bezier(.2, 0, 0, 1);
+  --std-dec: cubic-bezier(0, 0, 0, 1);
+  --std-acc: cubic-bezier(.3, 0, 1, 1);
+  --spring-fast: var(--emph); --spring-default: var(--emph);
+  /* M3 durations */
+  --s2: 100ms; --s4: 200ms; --m2: 300ms; --m4: 400ms; --l2: 500ms; --l4: 600ms; --xl2: 900ms;
+  --font: "Google Sans", "Roboto Flex", Roboto, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--on); font-family: var(--font); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.page { width: 1920px; height: 1080px; padding: 40px 48px; display: flex; flex-direction: column; gap: 26px; }
+.page header { display: flex; align-items: baseline; gap: 22px; }
+.page h1 { margin: 0; font-size: 40px; font-weight: 400; letter-spacing: -.01em; }
+.page h1 b { font-weight: 700; color: var(--primary); }
+.page header p { margin: 0; color: var(--on-var); font-size: 17px; }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mt { background: var(--low); border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.mt .stage { flex: 1; display: grid; place-items: center; position: relative; }
+.mt .cap { padding: 0 20px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+.mt .cap b { font-size: 13px; color: var(--primary); font-variant-numeric: tabular-nums; }
+.mt .cap h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.mt .cap h3 { white-space: nowrap; }
+.mt .cap span { grid-column: 2; font-size: 12px; color: var(--on-var); white-space: nowrap; margin-top: 2px; }
+
+/* 01 3D tilt: the card follows the pointer a few degrees; the state layer follows the light */
+.tilt { perspective: 700px; }
+.tilt .card { width: 196px; height: 124px; border-radius: 24px; background: var(--pc); color: var(--on-pc); padding: 18px 20px;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--m2) var(--emph), box-shadow var(--m2) var(--emph);
+  position: relative; overflow: hidden; }
+.tilt .card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255,255,255,.55), transparent 60%);
+  opacity: var(--lo, 0); transition: opacity var(--m2) var(--emph); }
+.tilt .card.on { box-shadow: 0 6px 18px rgba(0, 29, 54, .14); }
+.tilt .card small { font-size: 12px; font-weight: 600; color: var(--primary); }
+.tilt .card strong { display: block; font-size: 34px; margin-top: 6px; }
+
+/* 02 number pop-in: each digit rises out of its own mask, one after another */
+.num .val { display: flex; font-size: 54px; font-weight: 700; color: var(--on); font-variant-numeric: tabular-nums; }
+.num .d { display: inline-block; height: 1.15em; overflow: hidden; position: relative; }
+.num .d i { display: block; font-style: normal; transform: translateY(var(--y, 0)); opacity: var(--o, 1);
+  transition: transform var(--l2) var(--emph-dec), opacity var(--m2) var(--emph-dec); transition-delay: var(--dl, 0ms); }
+.num .d i.out { position: absolute; left: 0; top: 0; }
+.num .lbl { position: absolute; bottom: 10px; font-size: 13px; color: var(--on-var); }
+
+/* 03 text state swaps: the label changes on a vertical shared axis, the button resizes to the new words */
+.swap .btn { height: 48px; border-radius: 24px; background: var(--primary); color: var(--on-primary); padding: 0 24px; display: inline-flex;
+  align-items: center; gap: 10px; font-weight: 600; font-size: 16px; overflow: hidden; position: relative;
+  transition: width var(--l2) var(--spring-default), background-color var(--m2) var(--std); }
+.swap .btn.done { background: var(--tertiary); }
+.swap .lab { position: relative; height: 20px; display: inline-block; }
+.swap .lab span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform var(--m2) var(--emph), opacity var(--s4) var(--std); }
+.swap .lab span.enter { transform: translateY(14px); opacity: 0; }
+.swap .lab span.leave { transform: translateY(-14px); opacity: 0; }
+.swap .spin { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+  animation: spin 800ms linear infinite; transition: width var(--m2) var(--emph), opacity var(--s4) var(--std), margin var(--m2) var(--emph); }
+.swap .spin.off { width: 0; opacity: 0; margin-right: -10px; border-width: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 04 confetti burst: a burst of small expressive shapes in the tonal palette, on a spring */
+.confetti .btn { height: 48px; padding: 0 24px; border-radius: 16px; background: var(--tc); color: var(--on-tc); font-weight: 600; font-size: 16px;
+  transition: transform var(--s4) var(--spring-fast), border-radius var(--m2) var(--spring-fast); position: relative; z-index: 2; }
+.confetti .btn.press { transform: scale(.94); border-radius: 24px; }
+.confetti .bit { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; pointer-events: none;
+  transform: translate(0, 0) rotate(0) scale(.2); opacity: 0; }
+.confetti .bit.go { transition: transform var(--xl2) var(--emph-dec), opacity var(--xl2) var(--std-acc);
+  transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(1); opacity: 0; }
+.confetti .bit.show { opacity: 1; }
+
+/* 05 gooey plus reveal: the FAB turns into a close button while the actions bud out of it (goo filter) */
+.goo .wrap { position: relative; width: 56px; height: 170px; filter: url(#goo); }
+.goo .fab, .goo .act { position: absolute; left: 0; bottom: 10px; width: 56px; height: 56px; border-radius: 16px; background: var(--primary); color: var(--on-primary);
+  display: grid; place-items: center; }
+.goo .fab { z-index: 2; transition: border-radius var(--m4) var(--spring-default); }
+.goo .fab svg { transition: transform var(--m4) var(--spring-default); }
+.goo .act { width: 44px; height: 44px; left: 6px; bottom: 16px; border-radius: 14px; background: var(--primary);
+  transition: transform var(--l2) var(--spring-default); transition-delay: var(--dl); }
+.goo.open .fab { border-radius: 28px; }
+.goo.open .fab svg { transform: rotate(135deg); }
+.goo.open .act { transform: translateY(var(--ty)); }
+.goo .icons { position: absolute; left: 0; bottom: 10px; width: 56px; height: 170px; pointer-events: none; }
+.goo .icons i { position: absolute; left: 19px; bottom: 19px; width: 18px; height: 18px; border-radius: 6px; background: var(--on-primary);
+  opacity: 0; transform: translateY(var(--ty)) scale(.6); transition: opacity var(--s4) var(--std), transform var(--l2) var(--spring-default); transition-delay: var(--dl); }
+.goo.open .icons i { opacity: 1; transform: translateY(var(--ty)) scale(1); transition-delay: calc(var(--dl) + 120ms); }
+.goo .icons i:nth-child(2) { border-radius: 50%; }
+.goo .icons i:nth-child(3) { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+
+/* 06 icon swap: one icon turns out as the next turns in, inside a tonal icon button that morphs its shape */
+.icon .ib { width: 72px; height: 72px; border-radius: 36px; background: var(--sc); color: var(--on-sc); display: grid; place-items: center; position: relative;
+  transition: border-radius var(--m4) var(--spring-fast), background-color var(--m2) var(--std); }
+.icon .ib.on { border-radius: 20px; background: var(--primary); color: var(--on-primary); }
+.icon .ib svg { position: absolute; transition: transform var(--m4) var(--spring-fast), opacity var(--s4) var(--std); }
+.icon .ib .b { transform: rotate(-90deg) scale(.5); opacity: 0; }
+.icon .ib.on .a { transform: rotate(90deg) scale(.5); opacity: 0; }
+.icon .ib.on .b { transform: none; opacity: 1; }
+
+/* 07 success check: the progress ring closes, fills, and the check draws itself */
+.check svg { width: 96px; height: 96px; overflow: visible; }
+.check .ring { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; transform-origin: 48px 48px;
+  stroke-dasharray: 251; stroke-dashoffset: 190; animation: spin 1s linear infinite; transition: stroke-dashoffset var(--l2) var(--emph); }
+.check .fill { fill: var(--primary); transform-origin: 48px 48px; transform: scale(0); transition: transform var(--l2) var(--spring-default); }
+.check .tick { fill: none; stroke: var(--on-primary); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60;
+  transition: stroke-dashoffset var(--m4) var(--emph-dec); }
+.check.done .ring { stroke-dashoffset: 0; animation-play-state: paused; }
+.check.done .fill { transform: scale(1); transition-delay: 250ms; }
+.check.done .tick { stroke-dashoffset: 0; transition-delay: 520ms; }
+.check .msg { position: absolute; bottom: 12px; font-size: 14px; font-weight: 600; color: var(--primary); opacity: 0; transition: opacity var(--m2) var(--std) 700ms; }
+.check.done .msg { opacity: 1; }
+
+/* 08 avatar group hover: the stack opens up, one face after another */
+.avatars .row { display: flex; }
+.avatars .av { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--low); margin-left: -16px; display: grid; place-items: center;
+  font-weight: 700; font-size: 17px; transition: margin var(--l2) var(--spring-default), transform var(--m2) var(--spring-fast); transition-delay: var(--dl); }
+.avatars .av:first-child { margin-left: 0; }
+.avatars.open .av { margin-left: 8px; }
+.avatars.open .av:first-child { margin-left: 0; }
+.avatars .av.lift { transform: translateY(-6px) scale(1.08); }
+.avatars .tip { position: absolute; bottom: 14px; font-size: 13px; color: var(--on-var); opacity: 0; transform: translateY(4px);
+  transition: opacity var(--s4) var(--std), transform var(--m2) var(--emph); }
+.avatars.open .tip { opacity: 1; transform: none; }
+
+/* 09 card stack hover: the stack fans out on a spring */
+.stack .deck { position: relative; width: 132px; height: 96px; }
+.stack .c { position: absolute; inset: 0; border-radius: 20px; padding: 14px; font-size: 13px; font-weight: 600;
+  transform: translateY(var(--y)) scale(var(--s)); transition: transform var(--l2) var(--spring-default); }
+.stack.open .c { transform: translateX(var(--fx)) rotate(var(--fr)) translateY(var(--fy)); }
+
+/* 10 error state shake: the outline and label take the error colour, the field shakes once, the hint fades in */
+.shake .field { width: 230px; position: relative; }
+.shake .box { height: 56px; border-radius: 4px; border: 1px solid var(--outline); background: var(--lowest); position: relative;
+  transition: border-color var(--s4) var(--std), box-shadow var(--s4) var(--std); }
+.shake .box label { position: absolute; left: 12px; top: -9px; padding: 0 4px; background: var(--lowest); font-size: 12px; color: var(--on-var); transition: color var(--s4) var(--std); }
+.shake .box span { position: absolute; left: 16px; top: 18px; font-size: 16px; color: var(--on-var); opacity: .55; }
+.shake .hint { font-size: 12px; margin: 6px 16px 0; color: var(--error); opacity: 0; transform: translateY(-4px); transition: opacity var(--s4) var(--std), transform var(--m2) var(--emph); }
+.shake.err .box { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.shake.err .box label { color: var(--error); }
+.shake.err .hint { opacity: 1; transform: none; }
+.shake.go .box { animation: shake 420ms var(--std); }
+@keyframes shake { 0%, 100% { transform: none; } 15% { transform: translateX(-7px); } 35% { transform: translateX(6px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } }
+
+/* 11 input clear with dissolve: each letter fades, blurs and drifts up; the label settles back into the field */
+.clear .box { width: 240px; height: 56px; border-radius: 4px 4px 0 0; background: var(--highest); position: relative; border-bottom: 2px solid var(--primary); }
+.clear .box label { position: absolute; left: 16px; top: 8px; font-size: 12px; color: var(--primary); transform-origin: left top;
+  transition: transform var(--m2) var(--emph), color var(--s4) var(--std); }
+.clear.empty .box label { transform: translateY(10px) scale(1.33); color: var(--on-var); }
+.clear .txt { position: absolute; left: 16px; top: 26px; font-size: 16px; white-space: pre; }
+.clear .txt i { display: inline-block; font-style: normal; transition: opacity var(--m2) var(--std), filter var(--m2) var(--std), transform var(--m4) var(--emph-dec); transition-delay: var(--dl); }
+.clear .txt.gone i { opacity: 0; filter: blur(4px); transform: translateY(-8px); }
+.clear .x { position: absolute; right: 10px; top: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--on-var);
+  transition: opacity var(--s4) var(--std), transform var(--m2) var(--spring-fast); }
+.clear.empty .x { opacity: 0; transform: scale(.6); }
+
+/* 12 skeleton loader and reveal: placeholders at the content's geometry, then the content fades through */
+.skel .list { width: 250px; display: grid; gap: 12px; }
+.skel .r { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; position: relative; height: 40px; }
+.skel .ph, .skel .real { position: absolute; inset: 0; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; transition: opacity var(--m2) var(--std); }
+.skel .ph .a, .skel .ph .l1, .skel .ph .l2 { background: linear-gradient(90deg, var(--highest) 0%, var(--cont) 40%, var(--highest) 80%); background-size: 300% 100%; animation: sheen 1.4s linear infinite; }
+.skel .ph .a { width: 40px; height: 40px; border-radius: 50%; }
+.skel .ph .l1 { height: 12px; border-radius: 6px; width: 80%; } .skel .ph .l2 { height: 10px; border-radius: 5px; width: 55%; margin-top: 8px; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.skel .real { opacity: 0; transform: scale(.96); transition: opacity var(--m2) var(--std), transform var(--m4) var(--emph-dec); transition-delay: var(--dl); }
+.skel .real .a { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; }
+.skel .real b { display: block; font-size: 14px; } .skel .real small { font-size: 12px; color: var(--on-var); }
+.skel.ready .ph { opacity: 0; transition-duration: var(--s2); }
+.skel.ready .real { opacity: 1; transform: none; }
+
+/* 13 text reveal: words rise out of their line mask, one after another */
+.reveal .t { font-size: 34px; line-height: 1.12; font-weight: 400; width: 300px; }
+.reveal .t b { color: var(--primary); }
+.reveal .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.reveal .w i { display: inline-block; font-style: normal; transform: translateY(105%); transition: transform var(--l4) var(--emph-dec); transition-delay: var(--dl); }
+.reveal.in .w i { transform: none; }
+
+/* 14 shimmer text: a tonal highlight sweeps across the words while something is working */
+.shimmer .t { font-size: 24px; font-weight: 600; background: linear-gradient(100deg, var(--on-var) 0%, var(--on-var) 35%, var(--primary) 50%, var(--on-var) 65%, var(--on-var) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sweep 1.8s var(--std) infinite; }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+.shimmer .sub { position: absolute; bottom: 14px; font-size: 13px; color: var(--on-var); }
+
+/* 15 organic shimmer: a soft expressive blob of tonal light that breathes and drifts */
+.organic .blob { width: 150px; height: 150px; border-radius: 44% 56% 52% 48% / 50% 44% 56% 50%;
+  background: radial-gradient(60% 60% at 30% 30%, var(--tc), transparent 70%), radial-gradient(55% 55% at 75% 40%, var(--pc), transparent 70%),
+    radial-gradient(60% 60% at 50% 80%, var(--sc), transparent 70%), var(--cont);
+  background-size: 200% 200%; animation: blob 6s var(--std) infinite alternate, drift 4.5s ease-in-out infinite alternate; }
+.organic .lbl { position: absolute; font-size: 15px; font-weight: 600; color: var(--on-pc); }
+@keyframes blob { 0% { border-radius: 44% 56% 52% 48% / 50% 44% 56% 50%; } 50% { border-radius: 56% 44% 40% 60% / 42% 58% 42% 58%; } 100% { border-radius: 48% 52% 60% 40% / 58% 46% 54% 42%; } }
+@keyframes drift { 0% { background-position: 0% 0%; transform: rotate(0deg) scale(1); } 100% { background-position: 100% 100%; transform: rotate(20deg) scale(1.05); } }
+
+/* 16 dropdown menu morph: the button is the menu's container; it transforms, the items fade in after */
+.menu .box { position: absolute; left: 50%; top: 10px; width: 180px; height: 44px; margin-left: -90px; border-radius: 22px; background: var(--sc); color: var(--on-sc);
+  overflow: hidden; transition: height var(--l2) var(--emph), border-radius var(--l2) var(--emph), background-color var(--m2) var(--std), box-shadow var(--m2) var(--std); }
+.menu .head { height: 44px; display: flex; align-items: center; padding: 0 18px; gap: 8px; font-weight: 600; font-size: 14px; transition: opacity var(--s2) var(--std); }
+.menu .head svg { margin-left: auto; transition: transform var(--m2) var(--emph); }
+.menu .it { height: 32px; display: flex; align-items: center; padding: 0 18px; font-size: 14px; opacity: 0; transition: opacity var(--s4) var(--std); }
+.menu .it.sel { background: rgba(0, 97, 164, .12); font-weight: 600; }
+.menu.open .box { height: 146px; border-radius: 16px; background: var(--lowest); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.menu.open .head svg { transform: rotate(180deg); }
+.menu.open .it { opacity: 1; transition-delay: calc(140ms + var(--dl)); }
+
+/* 17 toast open / close: the snackbar enters on emphasized decelerate and leaves faster on accelerate */
+.toast .bar { position: absolute; bottom: 22px; left: 50%; width: 280px; margin-left: -140px; height: 48px; border-radius: 6px; background: var(--inv); color: var(--on-inv);
+  display: flex; align-items: center; padding: 0 8px 0 16px; font-size: 14px; opacity: 0; transform: translateY(12px) scale(.94); transform-origin: 50% 100%;
+  transition: opacity var(--s4) var(--emph-acc), transform var(--s4) var(--emph-acc); }
+.toast .bar b { margin-left: auto; color: var(--inv-primary); font-weight: 600; padding: 0 10px; }
+.toast.open .bar { opacity: 1; transform: none; transition: opacity var(--m2) var(--emph-dec), transform var(--l2) var(--spring-default); }
+.toast .src { font-size: 14px; color: var(--on-var); margin-bottom: 40px; }
+
+/* 18 like button: the heart fills on a spring, a ring of tonal dots bursts, the count rolls */
+.like .lb { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px 0 14px; border-radius: 26px; background: var(--cont); font-weight: 600; font-size: 17px;
+  transition: background-color var(--m2) var(--std); position: relative; }
+.like .heart { width: 30px; height: 30px; position: relative; display: grid; place-items: center; }
+.like .heart svg { transition: transform var(--m4) var(--spring-fast); }
+.like .heart path { fill: transparent; stroke: var(--on-var); stroke-width: 2; transition: fill var(--s4) var(--std), stroke var(--s4) var(--std); }
+.like.on .lb { background: var(--ec); }
+.like.on .heart path { fill: var(--error); stroke: var(--error); }
+.like.pop .heart svg { transform: scale(1.25); }
+.like .ringb { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--error); opacity: 0; transform: scale(.3); }
+.like.pop .ringb { animation: ringb 500ms var(--emph-dec); }
+@keyframes ringb { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.3); border-width: 0; } }
+.like .dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; opacity: 0; }
+.like.pop .dot { animation: dot 600ms var(--emph-dec); }
+@keyframes dot { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-8px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-26px) scale(.4); } }
+.like .cnt { display: inline-block; height: 22px; overflow: hidden; position: relative; min-width: 34px; }
+.like .cnt span { display: block; transition: transform var(--m4) var(--emph); }
+.like.on .cnt span { transform: translateY(-22px); }
+
+/* 19 learn more hover: the state layer grows from the leading edge into a tonal pill, the arrow leans on */
+.more .lm { text-decoration: none; position: relative; height: 48px; padding: 0 22px; border-radius: 24px; display: inline-flex; align-items: center; gap: 10px; color: var(--primary); font-weight: 600; font-size: 16px; overflow: hidden; }
+.more .lm::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pc); transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--l2) var(--emph); z-index: -1; }
+.more .lm { isolation: isolate; }
+.more .lm svg { transition: transform var(--m4) var(--spring-fast); }
+.more.on .lm::before { transform: scaleX(1); }
+.more.on .lm svg { transform: translateX(6px); }
+
+/* 20 checkbox check: the box fills on a spring and the check draws itself */
+.cbx .row { display: flex; align-items: center; gap: 16px; font-size: 22px; font-weight: 500; }
+.cbx .b { width: 32px; height: 32px; border-radius: 6px; border: 2.5px solid var(--on-var); position: relative; display: grid; place-items: center;
+  transition: background-color var(--s4) var(--std), border-color var(--s4) var(--std), transform var(--m2) var(--spring-fast), border-radius var(--m2) var(--spring-fast); }
+.cbx .b svg { width: 22px; height: 22px; }
+.cbx .b path { fill: none; stroke: var(--on-primary); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--m2) var(--emph-dec); }
+.cbx .b::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; background: var(--primary); opacity: 0; transform: scale(.6); transition: opacity var(--s4) var(--std), transform var(--m2) var(--emph); }
+.cbx.press .b::before { opacity: .12; transform: scale(1); }
+.cbx.on .b { background: var(--primary); border-color: var(--primary); border-radius: 8px; }
+.cbx.press .b { transform: scale(.9); }
+.cbx.on .b path { stroke-dashoffset: 0; transition-delay: 90ms; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+.swap .lab { transition: width var(--l2) var(--spring-default); }

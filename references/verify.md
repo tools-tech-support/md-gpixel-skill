@@ -19,7 +19,7 @@ The last pass. Every answer comes from a frame you looked at, never from the cod
 
 ## Hierarchy and density
 
-- The closest gold's still beside yours: say the one difference. Is yours the sparser, flatter or smaller one, and why?
+- Your still beside a launch page you admire: is yours the sparser, flatter or smaller one, and why?
 - Still: is the subject real words and values, with bars only beside it and on what the crop cuts?
 - Label and value both words or both bars?
 - Named avatars colored, gray discs only for filler?

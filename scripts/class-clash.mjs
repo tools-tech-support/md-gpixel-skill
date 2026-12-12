@@ -1,7 +1,7 @@
 // Classes defined by more than one demo's CSS. Two demos on one page that both
 // define .cp-nav restyle each other, and whichever loads last wins.
 //
-//   node scripts/class-clash.mjs                 this repo's examples, showcase and site demos
+//   node scripts/class-clash.mjs                 this repo's scenes and site demos
 //   node scripts/class-clash.mjs src/demos a.css  any folders or files in your project
 //
 // Checks namespaces, including nested CSS and @scope. It cannot prove that
@@ -12,7 +12,7 @@ import { classDefinitions, findClashes } from './class-clash-core.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--help')) {
-  console.log('usage: node scripts/class-clash.mjs [--bundle directory] [directory|file.css ...]\nDefaults to examples/ and teaching/ when present. --bundle declares one component split across multiple stylesheets; collisions with other components are still checked. Requires postcss. Exit: 0 no overlap detected, 1 potential overlaps, 2 incomplete.')
+  console.log('usage: node scripts/class-clash.mjs [--bundle directory] [directory|file.css ...]\nDefaults to scenes/ when present. --bundle declares one component split across multiple stylesheets; collisions with other components are still checked. Requires postcss. Exit: 0 no overlap detected, 1 potential overlaps, 2 incomplete.')
   process.exit(0)
 }
 const find = (path) => {
@@ -34,7 +34,7 @@ try {
     else paths.push(args[i])
   }
   const { default: postcss } = await import('postcss').catch(() => { throw new Error('PostCSS is missing; install the verification dependencies (npm install -D postcss).') })
-  const inputs = paths.length ? paths : ['examples', 'teaching'].filter(existsSync)
+  const inputs = paths.length ? paths : ['scenes'].filter(existsSync)
   const files = [...new Set(inputs.flatMap(find))]
   if (!files.length) throw new Error('no CSS files found; pass the demo directories to inspect')
   const definitions = [], manual = []
