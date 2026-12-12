@@ -10,6 +10,8 @@
 #     an edge that stays put (a wavy progress indicator)
 #   - no surface goes A -> B -> back to A over three slides (resize back and forth)
 #   - an unpaired picture or text never repeats the one before at another place (Morph would pair it by content)
+#   Names that start with "!!mv-" are motion by design (the M3 carousel's items and indicator, a burst, a FAB
+#   menu's actions, a fanned stack): the audit skips them, so keep that prefix for those components only.
 #   python3 check_morph.py deck.pptx [--loose]     (exit 1 on any problem)
 import os, re, sys, zipfile, posixpath
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +62,7 @@ if not LOOSE:
     for i in range(1, len(S)):
         a, b, tag = S[i - 1], S[i], f'slide{i}->{i + 1}'
         for nm, o in b.items():
+            if nm.startswith('!!mv-'): continue
             p = a.get(nm)
             if p is None:
                 for q in a.values():  # Morph pairs unnamed look-alikes by content
@@ -82,6 +85,7 @@ if not LOOSE:
                 bad.append(('shape travels (transform it in place)', tag, nm)); moves += 1
         if i >= 2:
             for nm, o in b.items():
+                if nm.startswith('!!mv-'): continue
                 p, q = a.get(nm), S[i - 2].get(nm)
                 if p and q and not o['content'] and same_box(o['box'], q['box'], 0.05) and not same_box(o['box'], p['box'], 0.05):
                     bad.append(('back and forth', f'slide{i - 1}->{i}->{i + 1}', nm))

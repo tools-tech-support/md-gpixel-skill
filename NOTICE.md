@@ -12,7 +12,7 @@ bundles, as identified in that file; they are not covered by the MD-GPixel MIT
 license. They remain illustrative references to those products. No third-party
 fonts or photographs are bundled, and the playground does not fetch fonts or
 photographs from external services at runtime. The deck examples use made-up
-sample screens rendered by `deck/examples/ripple-showcase/shots.mjs`.
+sample screens rendered by `deck/examples/showcase/shots.mjs`.
 
 The local brand registry in `kit/brands/` includes SVG artwork from SVGL (MIT), payment-icons (Apache 2.0), Cryptocurrency Icons (CC0 1.0), and official Linear, American Express and Circle assets. Per-file sources, hashes and license files are listed in [`kit/brands/SOURCES.md`](kit/brands/SOURCES.md). The original artwork and brand usage terms remain with their respective owners.
 

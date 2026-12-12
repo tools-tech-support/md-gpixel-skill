@@ -1,37 +1,19 @@
-// Style 3 "Harmony", Material You: one Material motion language that harmonises three sources (see DECK.md):
-//   the earlier Morph decks (ripple, dial notches, a card that becomes a detail), two reference sites (a bento of
-//   numbered section tiles, full-colour scenes per chapter, words on a highlight block, a dashed path the eye
-//   follows), and Material You itself. Motion is TRANSFORM: one tile becomes the stage, the stage takes each
-//   chapter's colour, shapes morph in place; content fades through. 8 slides:
+// Chapter 03 "Harmony": one Material motion language that harmonises the earlier decks and two reference
+// sites (a bento of numbered section tiles, full-colour scenes per chapter, a dashed path) (see DECK.md).
+// Motion is TRANSFORM: one tile becomes the stage, the stage takes each chapter's colour, shapes morph in place.
 //   1   bento: the hero tile and four section tiles, each in its own tonal scheme, fade in one by one
-//   2   a press ripples tile 1 in place, and the tile becomes the stage (container transform); the other tiles
-//       and the hero fade out, the chapter rail fades in
-//   3   the screen frame on the stage transforms into a large frame for a closer look; numbered badges mark it
-//   4-6 the stage keeps its bounds and takes the next chapter's colour (dynamic colour); the chapter shape morphs
-//       in place (cookie, clover, sunny, flower), the dial gains a quarter, the rail's active shape fills in
-//   7   the stage folds back into tile 1 of the bento; the other tiles and the hero fade back in, each tile done
-//   8   the hero tile becomes one FAB; its ripple says goodbye
-// Build: npm install && bash build.sh   (pptxgenjs -> harden.py -> morph.py -> check_morph.py)
-const path = require("path");
-const pptxgen = require("pptxgenjs");
-const K = require("../../lib/m3deck.cjs");
-
-const OUT = process.argv[2] || path.join(__dirname, "harmony-raw.pptx");
-const GREEN = (f) => path.join(__dirname, "..", "ripple-showcase", "img", f);
-const BLUE = (f) => path.join(__dirname, "..", "dial-showcase", "img", f);
+//   2   a press ripples tile 1 in place, and the tile becomes the stage (container transform)
+//   3   the screen frame on the stage transforms into a large frame for a closer look; badges mark it
+//   4   the stage keeps its bounds and takes the next chapter's colour; the dial gains a quarter
+//   5   the stage folds back into tile 1 of the bento; the other tiles and the hero fade back in
+module.exports = async function harmony({ k, K, IMG, pres }) {
+const GREEN = IMG.green, BLUE = IMG.blue;
 const SC = K.SCHEMES;
 const { W, H } = K;
 const CX = W / 2, CY = H / 2, M = 0.35, GAP = 0.16;
 const RATIO = 735 / 1440;
-
-const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE";
-pres.theme = { headFontFace: "Segoe UI", bodyFontFace: "Segoe UI" };
-pres.title = "Daybook 2.0 · product tour (Material Morph example: Harmony)";
-pres.author = "Material design reference";
-const k = K.kit(pres, { scheme: SC.blue });
-const N0 = SC.blue; // neutral frame colours for the bento page
-
+const N0 = SC.blue;
+k.sc = N0;
 const SEC = [
   { sc: SC.green, shape: "cookie4", t: "Home board", over: "today's steps at a glance", shot: GREEN("home.png"), ratio: RATIO,
     d1: "The home board", d2: "says what's next", body: "Done steps turn grey, the next step is the big tile, later steps keep an outline.",
@@ -108,16 +90,16 @@ function section(s, i) {
   }
 }
 
-function build() {
   const COVER = ["Product tour", "Daybook", "2.0", "Four changes in one Material language: tap a tile to open it.", "Open tour  →"];
   // 1 bento
-  let s = k.page(N0.surface);
+  let s = k.page(N0.surface, { entr: { names: [["!!hero", "!!heroO", "!!heroD", "!!heroS", "!!progW", "!!progTr", "!!progDot", "!!cta", "!!ctaT"],
+    ...[0, 1, 2, 3].map((i) => [`!!tile${i}`, `!!tt${i}`, `!!sh${i}`, `!!sh${i}T`])], stagger_ms: 160, dur_ms: 300, dx: 0, dy: 0, fade_ms: 300 } });
   heroTile(s, HERO, COVER, 0.02);
   SEC.forEach((_, i) => tile(s, i, GRID[i]));
   k.ripple(s, "!!rip", GRID[0].x + 1.2, GRID[0].y + 1.6, 0.3, SC.green.primary, 75); // the press point
 
   // 2 press + container transform: tile 1 becomes the stage; the rest fades out, the chapter fades in
-  s = k.page(SC.green.surface);
+  s = k.page(SC.green.surface, { ms: 1200 });
   stage(s, 0);
   k.ripple(s, "!!rip", GRID[0].x + 1.2, GRID[0].y + 1.6, 16, SC.green.primary, 100); // grows in place and fades
   section(s, 0);
@@ -135,11 +117,11 @@ function build() {
   });
   k.box(s, "!!frame", LOOK.x, LOOK.y, LOOK.w, LOOK.h, "FFFFFF", { r: K.SHAPE.xxl });
   const PW = LOOK.w - 0.5, z = PW / 800;
-  k.shot(s, "!!s-look", path.join(__dirname, "..", "ripple-showcase", "img", "home-detail.png"), LOOK.x + 0.25, LOOK.y + 0.25, PW, PW * 659 / 800);
+  k.shot(s, "!!s-look", GREEN("home-detail.png"), LOOK.x + 0.25, LOOK.y + 0.25, PW, PW * 659 / 800);
   [[117, 187], [485, 262], [714, 262]].forEach(([px, py], j) => k.badge(s, `!!m${j}`, j + 1, LOOK.x + 0.25 + px * z, LOOK.y + 0.25 + py * z, 0.5, { fill: G.primary }));
 
   // 4-6 the stage takes the next chapter's colour; the frame returns to its chapter size; content fades through
-  for (let i = 1; i < 4; i++) {
+  for (let i = 1; i < 2; i++) {
     s = k.page(SEC[i].sc.surface);
     stage(s, i);
     section(s, i);
@@ -156,19 +138,12 @@ function build() {
   }
 
   // 7 back to the bento: the stage folds into tile 1; the other tiles and the hero fade back in, each tile done
-  s = k.page(N0.surface);
-  heroTile(s, HERO, ["Product tour", "Four parts,", "done", "Home board, night theme, till app and rollout.", "Questions  →"], 1);
+  s = k.page(N0.surface, { ms: 1200 });
+  heroTile(s, HERO, ["Product tour", "Two parts", "opened", "Every tile opens the same way: the tile becomes the stage of its chapter.", "Next tile  →"], 0.5);
   SEC.forEach((p, i) => {
     tile(s, i, GRID[i]);
-    k.chip(s, `!!done${i}`, "Done", GRID[i].x + 0.35, GRID[i].y + GRID[i].h - 0.75, { selected: true, fill: "FFFFFF", color: p.sc.primary });
+    if (i < 2) k.chip(s, `!!done${i}`, "Seen", GRID[i].x + 0.35, GRID[i].y + GRID[i].h - 0.75, { selected: true, fill: "FFFFFF", color: p.sc.primary });
   });
 
-  // 8 the hero tile becomes one FAB (container transform); its ripple opens once more
-  s = k.page(N0.surface);
-  k.ripple(s, "!!rip", CX, CY, 11, N0.primary, 100);
-  k.box(s, "!!hero", CX - 1.9, CY - 0.5, 3.8, 1.0, N0.pc, { r: 0.29 });
-  k.T(s, "!!bye", "Thank you", CX - 1.9, CY - 0.5, 3.8, 1.0, { align: "center", valign: "middle", bold: true, fontSize: 22, color: N0.onPc });
-
-  return pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
-}
-build().catch((e) => { console.error(e); process.exit(1); });
+  return s;
+};

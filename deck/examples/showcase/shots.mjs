@@ -1,14 +1,14 @@
 // Renders the neutral sample screens the example deck shows: a made-up back-office app ("Daybook")
 // in the Pixel-green Material 3 Expressive look the skill's samples use. No real product, brand or data.
-// Usage (repo root, after npm ci): CHROME_PATH=<chrome> node deck/examples/ripple-showcase/shots.mjs [outDir] [green|blue]
-//   green (default) = this example's img/; blue = the same screens in an M3 blue (seed 0061A4) for dial-showcase
+// Usage (repo root, after npm ci): CHROME_PATH=<chrome> node deck/examples/showcase/shots.mjs [outDir] [green|blue]
+//   green (default) = img/green; blue = the same screens in an M3 blue (seed 0061A4), for img/blue
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launch } from '../../../scripts/browser.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const OUT = process.argv[2] || join(HERE, 'img')
+const OUT = process.argv[2] || join(HERE, 'img', 'green')
 const TONE = process.argv[3] || 'green'
 mkdirSync(OUT, { recursive: true })
 

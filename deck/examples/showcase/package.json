@@ -1,7 +1,7 @@
 {
-  "name": "md-gpixel-deck-dial-showcase",
+  "name": "material-deck-showcase",
   "private": true,
-  "description": "MD-GPixel Deck example: a PowerPoint deck that turns a dial with Morph",
+  "description": "Material design reference: one PowerPoint showcase deck that moves with Morph",
   "license": "MIT",
   "scripts": { "build": "bash build.sh" },
   "dependencies": { "pptxgenjs": "3.12.0", "sharp": "^0.33.5" }
