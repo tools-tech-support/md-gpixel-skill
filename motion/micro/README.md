@@ -47,7 +47,7 @@ stop the loop and use hover and click instead. With `prefers-reduced-motion` eve
 
 Copy the card's rules from `micro.css` (each block starts with its number) and its state logic from `micro.js`
 (`demo.<name>`). Keep the tokens; change only the content. In a deck, the same patterns are what
-[`DECK.md`](../../DECK.md) asks of a slide change: transform the surface, fade the content through.
+[`DECK.md`](../../DECK.md) asks of a slide change: transform the surface, fade the content through. The showcase deck (`deck/examples/showcase`, chapter 04) plays all twenty as PowerPoint slides.
 
 ## Record a preview
 

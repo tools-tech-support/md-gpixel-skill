@@ -9,26 +9,25 @@ This repository is an [Agent Skill](https://agentskills.io/) (installed as `md-g
 | **Material** | Design, implement, modernize and review production UI with Material 3 and Material 3 Expressive: tokens, theming, expressive components, motion, adaptive layouts, Compose / Flutter / Web / Wear OS mapping, accessibility reviews | [`MATERIAL.md`](MATERIAL.md) |
 | **Material → Dashboard** | Build or redesign admin, operations, telemetry, and finance dashboards: study references with Craft Anything, apply measured dashboard patterns in the project's Material theme, run the built-in finish pass, and verify with the token audit | [`DASHBOARD.md`](DASHBOARD.md) |
 | **Stage** | Faux product UI for landing pages and docs: stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and plain CSS, filmed and checked frame by frame | [`STAGE.md`](STAGE.md) |
-| **Deck** | PowerPoint decks that move with Morph as Material transforms (container transform, fade through, shape morph): three styles (Ripple, Dial, Harmony), built from M3 components with a kit, audited by script, with a preview video | [`DECK.md`](DECK.md) |
+| **Deck** | PowerPoint decks that move with Morph as Material transforms (container transform, fade through, shape morph): one showcase deck (the album carousel, Ripple, Dial, Harmony and the micro-transitions), built from M3 components with a kit, audited by script, with a preview video | [`DECK.md`](DECK.md) |
 | **Both** | A polished marketing still or demo *of* a Material app: Material decides the look, Stage decides the framing and motion | [`SKILL.md`](SKILL.md) |
 
-## Deck styles: slides that move with Morph
+## The Morph showcase: one deck, every style
 
-Three Material You deck styles for PowerPoint, about the same made-up app. Every slide change is a **transform**, as in Material's motion guidance: a surface (FAB, card, tile, frame) keeps its identity and changes its bounds, corners and colour into the next screen, while the content on it fades through. Nothing is flown in from off the slide, nothing slides back and forth. `deck/scripts/morph.py` writes it that way and `deck/scripts/check_morph.py` audits every slide change. Guide: [`DECK.md`](DECK.md).
+One PowerPoint file, [`deck/examples/showcase/showcase.pptx`](deck/examples/showcase) (33 slides, about a made-up app), holds every deck style of this reference. It starts from the first style: a drop whose tonal rings ripple open, and **the album**, an M3 carousel of screens that turns one way and then back. The ripple returns to open each chapter:
 
-| Style | What transforms | Example |
-| --- | --- | --- |
-| **1 · Ripple** | a pressed FAB becomes the hero, the screenshot frame, a detail panel, the carousel track, a full-colour section and the FAB again; a section badge shape-morphs in place | [`deck/examples/ripple-showcase`](deck/examples/ripple-showcase) (11 slides) |
-| **2 · Dial** | the hero card becomes the top app bar; a wavy circular progress fills a quarter per part while its hub shape-morphs; one card's content fades through part by part | [`deck/examples/dial-showcase`](deck/examples/dial-showcase) (8 slides) |
-| **3 · Harmony** | a bento of tonal tiles; tile 1 becomes the chapter stage, which takes each chapter's colour; the stage folds back into the bento and the hero becomes one FAB | [`deck/examples/harmony`](deck/examples/harmony) (8 slides) |
+| Chapter | What transforms |
+| --- | --- |
+| **01 · Ripple** | a pressed FAB becomes the hero, the screenshot frame, a detail panel and a full-colour section; a section badge shape-morphs in place |
+| **02 · Dial** | the hero card becomes the top app bar; a wavy circular progress fills a quarter per part while its hub shape-morphs; one card's content fades through part by part |
+| **03 · Harmony** | a bento of tonal tiles; a tile becomes the stage of its chapter, which takes the chapter's colour, then folds back into the bento |
+| **04 · Micro** | the twenty micro-transitions below, ten cards per slide, each going from before to after in one slide change |
 
-<img src="deck/examples/ripple-showcase/contact-sheet.png" width="720" alt="Contact sheet of the 11-slide Ripple example: a FAB, an extended FAB, a green hero surface, a framed home screen with a clover badge, a detail panel with a close-up, an M3 carousel, a blue section surface with KPI cards, two till screen frames, a Questions FAB and the round FAB again">
+Every slide change is a **transform**, as in Material's motion guidance: a surface keeps its identity and changes its bounds, corners and colour into the next screen, while the content on it fades through. Only the carousel's screens, and the few micro-transitions whose Material spec moves them, travel. `deck/scripts/morph.py` writes it that way and `deck/scripts/check_morph.py` audits every slide change. Guide: [`DECK.md`](DECK.md).
 
-<img src="deck/examples/dial-showcase/contact-sheet.png" width="720" alt="Contact sheet of the 8-slide Dial example: a hero card beside a wavy circular progress dial, the top app bar with an agenda list, four part slides with one content card and a filling dial, a summary with a full ring, and the hero card again">
+<img src="deck/examples/showcase/contact-sheet.png" width="760" alt="Contact sheet of the 33-slide showcase: a drop whose tonal rings ripple open around 'Material Morph', a blue hero listing four chapters, three slides of an album carousel of app screens turning one way and back, a chapter opener with rings for each chapter (Ripple, Dial, Harmony, Micro), the Ripple slides (a FAB, an extended FAB, a green hero, a framed screen, a close-up, a blue section), the Dial slides (hero card, agenda, four parts with a filling dial, done), the Harmony slides (bento of tonal tiles, a chapter stage, a close-up, the second chapter, the bento again), four slides of ten micro-transition cards before and after, and the rings around 'Thank you'">
 
-<img src="deck/examples/harmony/contact-sheet.png" width="720" alt="Contact sheet of the 8-slide Harmony example: a bento of a dark hero tile and four tonal section tiles, the green chapter stage, a close-up frame, the stage in blue, amber and teal, the bento marked done, and a Thank you FAB">
-
-`deck/scripts/morph_video.py` renders any deck as a preview MP4 without PowerPoint; `deck/scripts/export_video.ps1` makes the real PowerPoint export on Windows.
+`deck/scripts/morph_video.py` renders the deck as a preview MP4 without PowerPoint; `deck/scripts/export_video.ps1` makes the real PowerPoint export on Windows.
 
 ## 20 micro-transitions
 
@@ -54,7 +53,7 @@ Ask your agent for the outcome, not just a look:
 - "Make a hero demo of our app: a cursor creates an invoice and the total rolls up."
 - "A bento grid of four feature tiles for our launch page, in our brand colors."
 - "A marketing still of our Material app's onboarding on a Pixel."
-- "Turn this update into a Dial-style Morph deck: one card per part, transforms only."
+- "Turn this update into a Morph deck like the showcase: the album carousel for the screens, a Dial chapter for the agenda."
 - "Add the success check and the dropdown menu morph from the micro-transitions to our form."
 
 ## Stage preview and tools
@@ -91,7 +90,7 @@ dashboard/          dashboard pattern study, finish pass, study and token-audit 
 STAGE.md            Stage mode guide
 kit/                React kit (stage, frames, motion, parts)
 DECK.md             Deck category guide (Morph as Material transforms)
-deck/               deck kit, post-process and audit scripts, the three style examples
+deck/               deck kit, post-process and audit scripts, the showcase deck
 motion/micro/       20 micro-transitions in Material motion
 scenes/             your Stage scenes (empty; the playground lists what you add)
 references/         framing, craft, motion, verification rules

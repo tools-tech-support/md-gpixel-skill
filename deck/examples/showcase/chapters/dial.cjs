@@ -1,32 +1,17 @@
-// Style 2 "Dial", Material You: an 8-slide product tour walked with a circular progress dial (see DECK.md).
-// Every object is a Material component or an M3 Expressive shape (deck/lib/m3deck.cjs). Motion is TRANSFORM:
+// Chapter 02 "Dial": a product tour walked with a circular progress dial (see DECK.md). Motion is TRANSFORM:
 // surfaces transform, content fades through, and the dial never moves: it transforms in place.
 //   1-2  container transform: the hero card collapses into the top app bar; the agenda rows fade in one by one
-//   2-3  the first agenda row becomes the content card (list item -> detail, the classic container transform)
-//   3-6  one notch per part: the dial's wavy arc grows a quarter from 12 o'clock, its hub shape-morphs and turns
-//        90 degrees in place (cookie -> clover -> sunny -> flower), the card's content fades through, the stat
-//        card's number changes in place, the rail's active pill fades to the part
+//   2-3  the first agenda row becomes the content card (list item -> detail)
+//   3-6  one notch per part: the wavy arc grows a quarter, the hub shape-morphs and turns 90 degrees in place,
+//        the card's content fades through, the stat changes in place, the rail's active pill fades to the part
 //   7    the arc closes into a full circle, the hub becomes a circle with a check; the card widens into the summary
-//   8    the top app bar grows back into the hero card (the end mirrors the start)
-// Build: npm install && bash build.sh   (pptxgenjs -> harden.py -> morph.py -> check_morph.py)
-const path = require("path");
-const pptxgen = require("pptxgenjs");
-const K = require("../../lib/m3deck.cjs");
-
-const OUT = process.argv[2] || path.join(__dirname, "dial-showcase-raw.pptx");
-const IMG = (f) => path.join(__dirname, "img", f);
+module.exports = async function dial({ k, K, IMG }) {
 const C = K.SCHEMES.blue;
+k.sc = C;
 const { W, H } = K;
 const L = 0.6, R = W - 0.6;
 const RATIO = 735 / 1440;
-
-const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE";
-pres.theme = { headFontFace: "Segoe UI", bodyFontFace: "Segoe UI" };
-pres.title = "Daybook 2.0 · product tour (Material Morph example: Dial)";
-pres.author = "Material design reference";
-const k = K.kit(pres, { scheme: C });
-
+const IMG_ = IMG.blue;
 const PARTS = [
   { t: "Home board", d: "today's steps at a glance", hub: "cookie4", shot: "home.png", ratio: RATIO,
     head: "Home is a bento board", body: "The big tile is the next step; done steps turn grey, later steps keep an outline.",
@@ -64,7 +49,7 @@ const CARD = "!!ag0Bg"; // the first agenda row's surface: it becomes the card a
 function card(s, i) { // M3 filled card: screenshot, headline, supporting text, chips (the content fades through)
   const p = PARTS[i], x = 1.75, y = 1.55, w = 6.85, h = 5.55, ih = 3.2;
   k.box(s, CARD, x, y, w, h, C.cont, { r: K.SHAPE.xl });
-  k.crop(s, `!!s-card${i}`, IMG(p.shot), x + 0.25, y + 0.25, w - 0.5, ih, p.ratio);
+  k.crop(s, `!!s-card${i}`, IMG_(p.shot), x + 0.25, y + 0.25, w - 0.5, ih, p.ratio);
   k.T(s, `!!ch${i}`, p.head, x + 0.35, y + ih + 0.45, w - 0.7, 0.45, { fontSize: 20, bold: true });
   k.T(s, `!!cb${i}`, p.body, x + 0.35, y + ih + 0.92, w - 0.7, 0.6, { fontSize: 13.5, color: C.onVar });
   let cx = x + 0.35;
@@ -77,16 +62,15 @@ function stat(s, i) { // outlined card whose number and label change in place
 }
 
 const DIAL = { cx: 10.95, cy: 3.15, d: 3.3 }; // one place, one size, all the way through
-function build() {
   const COVER = ["Product tour", "Daybook", "2.0", "Four changes, walked one notch at a time.", "Start the tour  →"];
   // 1 cover: the hero card; the dial waits at 0 %
-  let s = k.page();
+  let s = k.page(C.surface);
   hero(s, 0.35, COVER);
   dial(s, DIAL.cx, DIAL.cy, DIAL.d, 0.02, "cookie4", "", 0);
   k.T(s, "!!cap", "4 parts  ·  one notch each", 9.15, 5.55, 3.6, 0.5, { fontSize: 15, bold: true, color: C.primary, align: "center" });
 
   // 2 agenda: the hero collapses into the top app bar; the rows fade in one by one; the hub says what is coming
-  s = k.page();
+  s = k.page(C.surface, { ms: 1200, entr: { names: PARTS.map((_, i) => ["Bg", "L", "LT", "H", "S"].map((p) => `!!ag${i}${p}`)), stagger_ms: 120, dur_ms: 300, dx: 0, dy: 0, fade_ms: 300 } });
   topBar(s, "Agenda");
   dial(s, DIAL.cx, DIAL.cy, DIAL.d, 0.02, "cookie4", "4 parts", 0, { fs: 20 });
   PARTS.forEach((p, i) => k.listItem(s, `!!ag${i}`, 0.6, 1.6 + i * 1.3, 8.0, p.t, p.d,
@@ -94,7 +78,7 @@ function build() {
 
   // 3-6 one part per slide: the first row's surface is the card; its content fades through part by part
   for (let i = 0; i < 4; i++) {
-    s = k.page();
+    s = k.page(C.surface, i === 0 ? { ms: 1200 } : {});
     topBar(s, `Part ${i + 1} of 4  ·  ${PARTS[i].t}`);
     k.rail(s, 0.3, 1.75, RAIL, i, { gap: 1.25 });
     card(s, i);
@@ -103,7 +87,7 @@ function build() {
   }
 
   // 7 done: the arc closes, the hub becomes a circle with a check; the card widens into the summary
-  s = k.page();
+  s = k.page(C.surface, { ms: 1200 });
   topBar(s, "Four parts done");
   k.box(s, CARD, 0.6, 1.55, 8.25, 5.55, C.cont, { r: K.SHAPE.xl });
   k.T(s, "!!sumH", "Everything in this update", 1.0, 1.95, 7, 0.5, { fontSize: 20, bold: true });
@@ -116,11 +100,5 @@ function build() {
   k.T(s, "!!statV", "4 / 4", 9.45, 5.48, 3.1, 0.75, { fontSize: 34, bold: true, color: C.primary, valign: "middle" });
   k.T(s, "!!statL", "parts done", 9.45, 6.2, 3.1, 0.45, { fontSize: 13, color: C.onVar });
 
-  // 8 close: the top app bar grows back into the hero card; the dial stays full
-  s = k.page();
-  hero(s, 0.35, ["Thank you", "Any", "questions?", "Daybook 2.0 · out on 14 March.", "Try the preview  →"]);
-  dial(s, DIAL.cx, DIAL.cy, DIAL.d, 1, "cookie4", "", 0);
-
-  return pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
-}
-build().catch((e) => { console.error(e); process.exit(1); });
+  return s;
+};

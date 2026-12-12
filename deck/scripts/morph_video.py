@@ -136,7 +136,12 @@ def parse(pptx):
         for m in re.finditer(r'presetClass="path"[^>]*>\s*<p:stCondLst><p:cond delay="\d+"/>.*?path="M (\S+) (\S+) L 0 0 E".*?dur="(\d+)".*?spid="(\d+)"', raw, re.S):
             nm = idn.get(m.group(4))
             if nm in ent: ent[nm].update(dx=float(m.group(1)), dy=float(m.group(2)), dur=int(m.group(3)) / 1000.0)
-        slides.append({"ent": ent, "bg": color(bg) if bg is not None else ["FFFFFF", 1], "dur": int(dur.group(1)) / 1000.0 if dur else (0.0 if "p159:morph" not in raw else 1.5),
+        shk = {}  # emphasis paths (a shake): offsets in slide fractions over time, after the Morph
+        for m in re.finditer(r'presetID="0" presetClass="path"[^>]*>\s*<p:stCondLst><p:cond delay="(\d+)"/>.*?path="([^"]+)".*?dur="(\d+)".*?spid="(\d+)"', raw, re.S):
+            nm = idn.get(m.group(4))
+            pts = [[float(a), float(b)] for a, b in re.findall(r'[ML] (\S+) (\S+)', m.group(2))]
+            if nm and pts: shk[nm] = {"delay": int(m.group(1)) / 1000.0, "dur": int(m.group(3)) / 1000.0, "pts": pts}
+        slides.append({"shk": shk, "ent": ent, "bg": color(bg) if bg is not None else ["FFFFFF", 1], "dur": int(dur.group(1)) / 1000.0 if dur else (0.0 if "p159:morph" not in raw else 1.5),
                        "adv": int(adv.group(1)) / 1000.0 if adv else None, "objs": objs})
     return {"W": W, "H": H, "slides": slides, "media": media}
 
@@ -218,8 +223,10 @@ function render(t){ // t seconds on the timeline
   const bgA=prev?toC(prev.bg):toC(sl.bg), bgB=toC(sl.bg); S.style.background=css(mixRGBA(bgA,bgB,e));
   const B=sl.objs.map(prep);
   const ent=(seg.ent||{});
-  const entOp=(name)=>{ const en=ent[name]; if(!en) return [1,0,0]; const lt=local-sl.dur-en.delay; const p=en.dur>0?Math.max(0,Math.min(1,lt/en.dur)):1;
-    return [Math.max(0,Math.min(1,lt/(en.fd||0.25))), en.dx*(1-dec(p)), en.dy*(1-dec(p))]; };
+  const shake=(name)=>{ const k_=(sl.shk||{})[name]; if(!k_) return 0; const lt=local-sl.dur-k_.delay; if(lt<=0||lt>=k_.dur) return 0;
+    const f=lt/k_.dur*(k_.pts.length-1), i=Math.floor(f), r=f-i, a=k_.pts[i], b=k_.pts[Math.min(i+1,k_.pts.length-1)]; return a[0]+(b[0]-a[0])*r; };
+  const entOp=(name)=>{ const sx=shake(name); const en=ent[name]; if(!en) return [1,sx,0]; const lt=local-sl.dur-en.delay; const p=en.dur>0?Math.max(0,Math.min(1,lt/en.dur)):1;
+    return [Math.max(0,Math.min(1,lt/(en.fd||0.25))), en.dx*(1-dec(p))+sx, en.dy*(1-dec(p))]; };
   if(!prev||tr>=1){ B.forEach(o=>{ const [op,dx,dy]=entOp(o.name); draw(Object.assign({},o,{x:o.x+dx*D.W,y:o.y+dy*D.H}),op); }); return; }
   const A=prev.objs.map(prep), {map,gone}=pairs(A,B);
   // layer order: an outgoing object stays just above the paired object that sat below it on its own slide
@@ -255,6 +262,8 @@ def main():
                     entmap[nm] = {"delay": dl, "fd": 0.25, "dur": e.get("dur_ms", 500) / 1000.0, "dx": e.get("dx", 0), "dy": e.get("dy", 0.04)}
         for en in entmap.values():
             extra = max(extra, en["delay"] + max(en["fd"], en["dur"]))
+        for sh in (s.get("shk") or {}).values():
+            extra = max(extra, sh["delay"] + sh["dur"])
         dur = s["dur"] if i > 0 else 0.0
         stay = (s["adv"] if s["adv"] is not None else hold) + extra
         tl.append({"slide": i, "start": t, "ent": entmap})
