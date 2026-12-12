@@ -9,7 +9,7 @@ MD-GPixel (v1.1.0) is an [Agent Skill](https://agentskills.io/) with two core mo
 | **Material** | Design, implement, modernize and review production UI with Material 3 and Material 3 Expressive: tokens, theming, expressive components, motion, adaptive layouts, Compose / Flutter / Web / Wear OS mapping, accessibility reviews | [`MATERIAL.md`](MATERIAL.md) |
 | **Material → Dashboard** | Build or redesign admin, operations, telemetry, and finance dashboards: study references with Craft Anything, apply measured dashboard patterns in the project's Material theme, run the built-in finish pass, and verify with the token audit | [`DASHBOARD.md`](DASHBOARD.md) |
 | **Stage** | Faux product UI for landing pages and docs: stills, feature cards, bento grids, hero shots and animated cursor walkthroughs in React and plain CSS, filmed and checked frame by frame | [`STAGE.md`](STAGE.md) |
-| **Deck** | PowerPoint decks that move with Morph: three styles (Ripple, Dial, Ripple + Dial), written and checked by script, with a preview video | [`DECK.md`](DECK.md) |
+| **Deck** | PowerPoint decks that move with Morph: three Material You styles (Ripple, Dial, Harmony), built from M3 components with a kit, checked by script, with a preview video | [`DECK.md`](DECK.md) |
 | **Both** | A polished marketing still or demo *of* a Material app: Material decides the look, Stage decides the framing and motion | [`SKILL.md`](SKILL.md) |
 
 ## Samples made with MD-GPixel
@@ -161,18 +161,15 @@ Source: [`examples/hero-grid`](examples/hero-grid)
 
 Source: [`examples/looks`](examples/looks)
 
-### Decks that move with Morph (three styles, PowerPoint)
+### Decks that move with Morph (three Material You styles, PowerPoint)
 
-<img src="deck/examples/ripple-showcase/contact-sheet.png" width="720" alt="Contact sheet of the example deck: a ripple opener, a dark statement card, before/after screens, a zoom with numbered markers, a carousel of screens, a section ripple with KPI tiles and a closing drop">
+<img src="deck/examples/harmony/contact-sheet.png" width="720" alt="Contact sheet of the Harmony example: a bento of a dark hero tile and four tonal section tiles with big numbers on expressive shapes, each tile expanded in turn with a highlighted headline, a screen, chips and a progress dial, a full-bleed zoom with badges, the bento again marked done, and a single 'Thank you' FAB">
 
-> *"Copy the transition concept of this Morph template into an update deck about our latest UI work."*
+> *"Learn the motion of these two Morph templates and these two websites, and make Material You decks from it: harmonise, don't combine."*
 
-- **Motion:** every slide enters with PowerPoint Morph; objects pair by `!!name`, the next slide's pictures wait just off the edge, a screenshot zooms past the edge, numbered markers hop across four slides, a carousel turns.
-- **Look:** the same Pixel-green Material roles, with the cookie as the ripple's drop and the section badge.
-- Source and the `.pptx`: [`deck/examples/ripple-showcase`](deck/examples/ripple-showcase); guide: [`DECK.md`](DECK.md).
-- Two more styles on the same app: **Dial** ([`deck/examples/dial-showcase`](deck/examples/dial-showcase): a four-part dial turns one notch per section, a banner slides away, cards stack upward, labels fade up one by one) and **Ripple + Dial** ([`deck/examples/ripple-dial`](deck/examples/ripple-dial): the ripple condenses into the dial and opens again at the end). `deck/scripts/morph_video.py` renders any of them as a preview MP4.
-
-<img src="deck/examples/dial-showcase/contact-sheet.png" width="720" alt="Contact sheet of the Dial example: a banner over a half-visible blue dial, the dial with four agenda labels, four section slides with the active part under a pointer, and the closing banner">
+- **Objects:** only Material 3 components and M3 Expressive shapes, drawn by the kit [`deck/lib/m3deck.cjs`](deck/lib/m3deck.cjs): FAB, cards, chips, navigation rail, tabs, list items, badges, snackbar, multi-browse carousel, wavy linear and circular progress, cookie / clover / sunny / flower shapes.
+- **Motion:** Material transition patterns played by PowerPoint Morph: container transform, shared axis, shape morph (custom geometry with equal point counts), state-layer ripple, growing progress, sliding indicators, colour per chapter.
+- **Styles:** [Ripple](deck/examples/ripple-showcase) (a pressed FAB opens the talk), [Dial](deck/examples/dial-showcase) (a circular progress dial walks the agenda) and [Harmony](deck/examples/harmony) (a bento of tonal tiles that expand). `deck/scripts/morph_video.py` renders any of them as a preview MP4. Guide: [`DECK.md`](DECK.md).
 
 ## Install
 

@@ -3,8 +3,8 @@
 # It reads the slides the way PowerPoint's Morph sees them: objects with the same name on two slides
 # are tweened (position, size, rotation, fill, line, transparency, geometry), different text or pictures
 # cross-fade, unpaired objects fade out / in; then the entrances from spec.json (fade + rise, staggered)
-# play. Covers what pptxgenjs writes (rect, roundRect, ellipse, pie, blockArc, donut, triangle, pictures,
-# text boxes). It is a preview: PowerPoint's own export (deck/scripts/export_video.ps1) is the reference.
+# play. Covers what pptxgenjs writes (rect, roundRect, ellipse, pie, blockArc, donut, triangle, custom geometry
+# with the same point count morphs point by point, pictures, text boxes). It is a preview: PowerPoint's own export (deck/scripts/export_video.ps1) is the reference.
 # Needs: Python 3, node + the repo's playwright-core and a Chrome (CHROME_PATH), ffmpeg.
 import base64, json, os, re, subprocess, sys, tempfile, zipfile, posixpath
 import xml.etree.ElementTree as ET
@@ -75,13 +75,20 @@ def parse(pptx):
             g = sp.find("a:prstGeom", NS) if sp is not None else None
             o["geom"] = g.get("prst") if g is not None else "rect"
             o["adj"] = {gd.get("name"): int(gd.get("fmla").split()[1]) for gd in (g.findall(".//a:gd", NS) if g is not None else [])}
+            cg = sp.find("a:custGeom", NS) if sp is not None else None
+            if cg is not None:  # custom geometry (expressive shapes, wavy progress): normalised polyline
+                pa = cg.find(".//a:path", NS)
+                pw, ph = max(1, int(pa.get("w", "1"))), max(1, int(pa.get("h", "1")))
+                pts = [[int(pt.get("x")) / pw, int(pt.get("y")) / ph] for c in pa for pt in c.findall("a:pt", NS)]
+                o["geom"] = "cust"
+                o["cust"] = {"pts": pts, "closed": pa.find("a:close", NS) is not None}
             fill = sp.find("a:solidFill", NS) if sp is not None else None
             o["fill"] = color(fill) if fill is not None else None
             ln = sp.find("a:ln", NS) if sp is not None else None
             if ln is not None and ln.find("a:solidFill", NS) is not None:
                 dash = ln.find("a:prstDash", NS)
                 o["line"] = {"c": color(ln.find("a:solidFill", NS)), "w": int(ln.get("w", "12700")) / 12700.0,
-                             "dash": dash.get("val") if dash is not None else "solid"}
+                             "dash": dash.get("val") if dash is not None else "solid", "cap": ln.get("cap", "flat")}
             if tag == "pic":
                 blip = el.find(".//a:blip", NS)
                 target = rels.get(blip.get("{%s}embed" % NS["r"]))
@@ -90,6 +97,8 @@ def parse(pptx):
                     mime = {"jpg": "jpeg", "jpeg": "jpeg", "png": "png", "gif": "gif", "svg": "svg+xml"}.get(ext_, "png")
                     media[target] = f"data:image/{mime};base64," + base64.b64encode(z.read(target)).decode()
                 o["img"] = target
+                sr = el.find(".//a:srcRect", NS)
+                o["src"] = [int(sr.get(k_, "0")) / 100000.0 for k_ in ("l", "t", "r", "b")] if sr is not None else [0, 0, 0, 0]
                 o["kind"] = "pic"
             else:
                 o["kind"] = "sp"
@@ -106,6 +115,8 @@ def parse(pptx):
                                 rpr = r.find("a:rPr", NS)
                                 runs.append({"t": (r.find("a:t", NS).text or ""), "sz": int(rpr.get("sz", "1800")) / 100.0 if rpr is not None else 18,
                                              "b": rpr is not None and rpr.get("b") == "1",
+                                             "wt": next((v for k_, v in (("Light", 300), ("Semilight", 350), ("Semibold", 600), ("Black", 900))
+                                                         if rpr is not None and rpr.find("a:latin", NS) is not None and k_ in rpr.find("a:latin", NS).get("typeface", "")), 0),
                                              "c": color(rpr.find("a:solidFill", NS)) if rpr is not None and rpr.find("a:solidFill", NS) is not None else ["000000", 1]})
                             elif t == "br":
                                 runs.append({"br": True})
@@ -134,7 +145,8 @@ const hex=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.sli
 const css=c=>c?`rgba(${c[0][0]},${c[0][1]},${c[0][2]},${c[1]})`:'none';
 const toC=c=>c?[hex(c[0]),c[1]]:null;
 function rotD(a,b){ let d=((b-a)%360+540)%360-180; return a+d; }
-function geomPath(g,adj,w,h){
+let o_cust=null;
+function geomPath(g,adj,w,h,cust){ o_cust=cust||null;
   const P=(x,y)=>x.toFixed(2)+' '+y.toFixed(2), md=Math.min(w,h), cx=w/2, cy=h/2, rx=w/2, ry=h/2;
   const pt=(deg,fx,fy)=>{const r=deg*Math.PI/180; return [cx+fx*Math.cos(r), cy+fy*Math.sin(r)];};
   const arc=(a1,a2,fx,fy,back)=>{ let sw=((a2-a1)%360+360)%360; if(sw===0) sw=360; const n=Math.max(8,Math.ceil(sw/4)); let s='';
@@ -147,25 +159,26 @@ function geomPath(g,adj,w,h){
     return arc(a1,a2,rx,ry)+arc(a1,a2,rx-th,ry-th,true).replace(/^M/,'L')+'Z'; }
   if(g==='donut'){ const th=(adj.adj??25000)/100000*md;
     return `M${P(0,cy)}A${P(rx,ry)} 0 1 1 ${P(w,cy)}A${P(rx,ry)} 0 1 1 ${P(0,cy)}Z M${P(th,cy)}A${P(rx-th,ry-th)} 0 1 0 ${P(w-th,cy)}A${P(rx-th,ry-th)} 0 1 0 ${P(th,cy)}Z`; }
+  if(g==='cust'&&o_cust){ const c=o_cust; return c.pts.map((p,i)=>(i?'L':'M')+P(p[0]*w,p[1]*h)).join('')+(c.closed?'Z':''); }
   if(g==='triangle'){ const ax=(adj.adj??50000)/100000*w; return `M${P(ax,0)}L${P(w,h)}L${P(0,h)}Z`; }
   return `M0 0L${P(w,0)}L${P(w,h)}L${P(0,h)}Z`;
 }
 function textHtml(t, op){
   const j={l:'left',ctr:'center',r:'right',just:'justify'};
   const body=t.paras.map(p=>`<p style="text-align:${j[p.al]||'left'};line-height:${1.2*p.ls}">${p.bu?'• ':''}`+p.runs.map(r=>r.br?'<br>':
-    `<span style="font-size:${r.sz*PX/72}px;font-weight:${r.b?700:400};color:${css(toC(r.c))}">${r.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')+(p.runs.length?'':'&nbsp;')+'</p>').join('');
+    `<span style="font-size:${r.sz*PX/72}px;font-weight:${r.b?700:(r.wt||400)};color:${css(toC(r.c))}">${r.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')+(p.runs.length?'':'&nbsp;')+'</p>').join('');
   return body;
 }
 function draw(o, op){ // o: {x,y,w,h,rot,geom,adj,fill,line,img,text}, colours already mixed
   const d=document.createElement('div'); d.className='o';
   d.style.cssText=`left:${o.x*PX}px;top:${o.y*PX}px;width:${o.w*PX}px;height:${o.h*PX}px;transform:rotate(${o.rot}deg);opacity:${op}`;
   const w=o.w*PX, h=o.h*PX;
-  if(o.img){ const path=geomPath(o.geom,o.adj||{},w,h); const id='c'+Math.random().toString(36).slice(2);
-    d.innerHTML=`<svg width="${w}" height="${h}"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs><image href="${D.media[o.img]}" width="${w}" height="${h}" preserveAspectRatio="none" clip-path="url(#${id})"/>`+
+  if(o.img){ const path=geomPath(o.geom,o.adj||{},w,h,o.cust); const id='c'+Math.random().toString(36).slice(2);
+    d.innerHTML=`<svg width="${w}" height="${h}"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs><g clip-path="url(#${id})"><image href="${D.media[o.img]}" x="${-(o.src||[0])[0]*w/(1-(o.src||[0,0,0,0])[0]-(o.src||[0,0,0,0])[2])}" y="${-(o.src||[0,0])[1]*h/(1-(o.src||[0,0,0,0])[1]-(o.src||[0,0,0,0])[3])}" width="${w/(1-(o.src||[0,0,0,0])[0]-(o.src||[0,0,0,0])[2])}" height="${h/(1-(o.src||[0,0,0,0])[1]-(o.src||[0,0,0,0])[3])}" preserveAspectRatio="none"/></g>`+
       (o.line?`<path d="${path}" fill="none" stroke="${css(o.line.c)}" stroke-width="${o.line.w*PX/72}"/>`:'')+`</svg>`; }
-  else if(o.fill||o.line){ const path=geomPath(o.geom,o.adj||{},w,h);
+  else if(o.fill||o.line){ const path=geomPath(o.geom,o.adj||{},w,h,o.cust);
     const dash=o.line&&o.line.dash&&o.line.dash!=='solid'?`stroke-dasharray="${o.line.w*PX/72*4} ${o.line.w*PX/72*3}"`:'';
-    d.innerHTML=`<svg width="${w}" height="${h}"><path d="${path}" fill="${css(o.fill)}" ${o.line?`stroke="${css(o.line.c)}" stroke-width="${o.line.w*PX/72}" ${dash}`:''}/></svg>`; }
+    d.innerHTML=`<svg width="${w}" height="${h}"><path d="${path}" fill="${css(o.fill)}" ${o.line?`stroke="${css(o.line.c)}" stroke-width="${o.line.w*PX/72}" stroke-linecap="${o.line.cap==='rnd'?'round':'butt'}" stroke-linejoin="round" ${dash}`:''}/></svg>`; }
   if(o.text){ const t=o.text, pd=t.pad.map(v=>v*PX+'px').join(' ');
     const td=document.createElement('div'); td.className='t';
     // text that changes during a morph is laid out in its own slide's box and scaled to the tweened box
@@ -174,15 +187,18 @@ function draw(o, op){ // o: {x,y,w,h,rot,geom,adj,fill,line,img,text}, colours a
     td.innerHTML=textHtml(t); d.appendChild(td); }
   S.appendChild(d);
 }
-const prep=o=>Object.assign({},o,{fill:toC(o.fill),line:o.line?{c:toC(o.line.c),w:o.line.w,dash:o.line.dash}:null});
+const prep=o=>Object.assign({},o,{fill:toC(o.fill),line:o.line?{c:toC(o.line.c),w:o.line.w,dash:o.line.dash,cap:o.line.cap}:null});
 function pairs(A,B){ const used=new Set(), map=new Map();
   B.forEach((b,bi)=>{ const ai=A.findIndex((a,i)=>!used.has(i)&&a.name===b.name&&b.name&&!/^(Text|Shape|Image|Picture) \d+$/.test(b.name)); if(ai>=0){used.add(ai); map.set(bi,ai);} });
   return {map, gone:A.map((a,i)=>i).filter(i=>!used.has(i))}; }
 function mix(a,b,t){ // tween two objects
   const o={x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),w:lerp(a.w,b.w,t),h:lerp(a.h,b.h,t),rot:lerp(a.rot,rotD(a.rot,b.rot),t),
     geom:b.geom, adj:{}};
+  if(a.src||b.src){ const sa=a.src||[0,0,0,0], sb=b.src||[0,0,0,0]; o.src=sa.map((v,i)=>lerp(v,sb[i],t)); }
+  if(a.cust&&b.cust){ if(a.cust.pts.length===b.cust.pts.length) o.cust={closed:b.cust.closed, pts:a.cust.pts.map((p,i)=>[lerp(p[0],b.cust.pts[i][0],t),lerp(p[1],b.cust.pts[i][1],t)])}; else o.cust=t<.5?a.cust:b.cust; o.geom='cust'; }
+  else if(b.cust||a.cust){ o.cust=b.cust||a.cust; o.geom=b.cust?'cust':b.geom; }
   for(const k of new Set([...Object.keys(a.adj||{}),...Object.keys(b.adj||{})])) o.adj[k]=lerp((a.adj||{})[k]??(b.adj||{})[k],(b.adj||{})[k]??(a.adj||{})[k],t);
-  o.fill=mixRGBA(a.fill,b.fill,t); o.line=a.line||b.line?{c:mixRGBA(a.line&&a.line.c,b.line&&b.line.c,t),w:lerp((a.line||b.line).w,(b.line||a.line).w,t),dash:(b.line||a.line).dash}:null;
+  o.fill=mixRGBA(a.fill,b.fill,t); o.line=a.line||b.line?{c:mixRGBA(a.line&&a.line.c,b.line&&b.line.c,t),w:lerp((a.line||b.line).w,(b.line||a.line).w,t),dash:(b.line||a.line).dash,cap:(b.line||a.line).cap}:null;
   return o; }
 function mixRGBA(a,b,t){ if(!a&&!b) return null; a=a||[b[0],0]; b=b||[a[0],0]; return [a[0].map((v,i)=>Math.round(lerp(v,b[0][i],t))), lerp(a[1],b[1],t)]; }
 // entrances: name -> {delay,dur,dx,dy}
@@ -222,9 +238,10 @@ def main():
         e = ents.get(str(i + 1))
         entmap, extra = {}, 0.0
         if e:
-            for j, nm in enumerate(e.get("names", [])):
+            for j, grp in enumerate(e.get("names", [])):
                 dl = j * e.get("stagger_ms", 250) / 1000.0
-                entmap[nm] = {"delay": dl, "dur": e.get("dur_ms", 500) / 1000.0, "dx": e.get("dx", 0), "dy": e.get("dy", 0.04)}
+                for nm in ([grp] if isinstance(grp, str) else grp):  # a group shares one delay
+                    entmap[nm] = {"delay": dl, "dur": e.get("dur_ms", 500) / 1000.0, "dx": e.get("dx", 0), "dy": e.get("dy", 0.04)}
                 extra = max(extra, dl + e.get("dur_ms", 500) / 1000.0)
         dur = s["dur"] if i > 0 else 0.0
         stay = (s["adv"] if s["adv"] is not None else hold) + extra

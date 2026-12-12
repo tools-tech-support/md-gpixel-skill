@@ -1,13 +1,58 @@
 {
-  "default_ms": 1500,
-  "slides": {
-    "2": {"ms": 1750},
-    "7": {"ms": 1750}
+ "default_ms": 1500,
+ "slides": {
+  "2": {
+   "ms": 1750
   },
-  "entrances": {
-    "2": {"names": ["!!lab0", "!!lab1", "!!lab2", "!!lab3"], "stagger_ms": 250, "dur_ms": 500, "dx": 0, "dy": 0.04}
+  "7": {
+   "ms": 1750
   },
-  "round_prefix": "!!s",
-  "round_adj": 6000,
-  "outline": "C2C7CF"
+  "8": {
+   "ms": 1750
+  }
+ },
+ "entrances": {
+  "2": {
+   "names": [
+    [
+     "!!ag0Bg",
+     "!!ag0L",
+     "!!ag0LT",
+     "!!ag0H",
+     "!!ag0S"
+    ],
+    [
+     "!!ag1Bg",
+     "!!ag1L",
+     "!!ag1LT",
+     "!!ag1H",
+     "!!ag1S"
+    ],
+    [
+     "!!ag2Bg",
+     "!!ag2L",
+     "!!ag2LT",
+     "!!ag2H",
+     "!!ag2S"
+    ],
+    [
+     "!!ag3Bg",
+     "!!ag3L",
+     "!!ag3LT",
+     "!!ag3H",
+     "!!ag3S"
+    ]
+   ],
+   "stagger_ms": 250,
+   "dur_ms": 500,
+   "dx": 0,
+   "dy": 0.04
+  }
+ },
+ "round_prefix": "!!s-",
+ "round_adj": 6000,
+ "round_caps": [
+  "!!prog"
+ ],
+ "outline": ""
 }
