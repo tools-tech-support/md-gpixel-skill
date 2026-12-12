@@ -1,26 +1,42 @@
 # The Morph showcase (Deck example)
 
-One 33-slide PowerPoint deck that holds every deck style of this reference, about a made-up app ("Daybook").
-Open [`showcase.pptx`](showcase.pptx) in PowerPoint (Microsoft 365 or 2019+) and start the slide show: slide 1
-moves on by itself, the rest advance on click. Guide: [`DECK.md`](../../../DECK.md); every object comes from the kit
+One 19-slide PowerPoint deck that tells one story (the launch talk of a made-up app, "Daybook 2.0") and uses every
+motion of this reference on real slide content: the first style's ripple and album carousel, the Material motion
+patterns and all twenty micro-transitions of [`motion/micro/`](../../../motion/micro). Open
+[`showcase.pptx`](showcase.pptx) in PowerPoint (Microsoft 365 or 2019+) and start the slide show: slide 1 moves on by
+itself, the rest advance on click. Guide: [`DECK.md`](../../../DECK.md); every object comes from the kit
 [`deck/lib/m3deck.cjs`](../../lib/m3deck.cjs).
 
-| Slides | Part | What transforms |
-| --- | --- | --- |
-| 1-3 | Opening | a drop; its tonal rings ripple open around "Material Morph", then flood the slide while the hero surface grows out of the drop |
-| 4-6 | The album | the hero becomes the stage of an M3 carousel; five screens rise into their slots, turn one slot, then two back the other way |
-| 7 | Chapter 01 | the ripple returns around "01" |
-| 8-13 | Ripple | a pressed FAB extends, becomes the hero, the screenshot frame, a detail panel, then a full-colour section; the badge shape-morphs in place |
-| 14 | Chapter 02 | the ripple around "02" |
-| 15-21 | Dial | the hero card becomes the top app bar; the agenda's first row becomes the card; the dial fills a quarter per part, its hub morphs |
-| 22 | Chapter 03 | the ripple around "03" |
-| 23-27 | Harmony | a bento of tonal tiles; tile 1 becomes the chapter's stage, takes the next chapter's colour, then folds back into the bento |
-| 28 | Chapter 04 | the ripple around "04" |
-| 29-32 | Micro | the twenty micro-transitions of [`motion/micro/`](../../../motion/micro), ten cards per slide, before → after |
-| 33 | Close | the rings open once more around "Thank you" |
+**The note under every slide** names what plays as that slide arrives: *Concept* (the story beat), *Material* (the
+motion patterns and components) and *Micro* (the micro-transitions, by number). Slide 19 is the index: each
+micro-transition and pattern with the slides that use it. `build.js` writes the notes and fails if any of the twenty
+is left out.
+
+| Slides | Beat | Material | Micro |
+| --- | --- | --- | --- |
+| 1 | a drop | state layer | |
+| 2 | the rings ripple open, the title rises inside the drop | shape morph, shared axis Y | 13 |
+| 3 | the hero grows out of the drop; the day's number | container transform, fade through | 02 |
+| 4 | agenda: the hero becomes the top app bar | container transform, shared axis Y, list | 08 |
+| 5 | the agenda card becomes the album's stage; it waits | container transform, M3 carousel, skeleton | |
+| 6 | the screens arrive | fade through, M3 carousel | 12, 14 |
+| 7 | night theme: the carousel turns one slot | M3 carousel, shape morph | 03, 06 |
+| 8 | it turns two back; the audience reacts | M3 carousel, state layer | 19, 18 |
+| 9 | chapter 01: the ripple returns | shape morph, dynamic colour, FAB | |
+| 10 | the FAB's menu | FAB menu, state layer | 05 |
+| 11 | the FAB becomes the home screen's frame | container transform, badge, checkbox | |
+| 12 | the frame becomes the detail panel | container transform, shape morph, checkbox | 01, 20 |
+| 13 | chapter 02 in its own colour | container transform, dynamic colour, text field | |
+| 14 | taking a payment: clear, choose, correct | text field, menu, error colour, progress | 11, 16, 10 |
+| 15 | paid | progress → check, snackbar | 07, 04, 17 |
+| 16 | wrap-up as a bento | container transform, bento, wavy progress, chips | |
+| 17 | the last tile becomes "What's next" | container transform, shape morph, dynamic colour, FAB | 09, 15 |
+| 18 | close: the rings open around "Thank you" | shape morph | |
+| 19 | index | | |
 
 Motion is transform everywhere (surfaces transform, content fades through). The only objects that travel are named
-`!!mv-`: the album's screens and indicator, and the micro-transitions whose Material spec moves them.
+`!!mv-`: the album's screens and indicator, the avatars, the FAB menu's actions, the confetti, the roadmap stack and
+the search field's floating label.
 
 ## Build
 
