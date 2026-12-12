@@ -6,9 +6,11 @@
 #    "slides": {"1": {"ms": 1000, "auto_ms": 700}},  # per slide: duration, and auto-advance after N ms
 #    "round_prefix": "!!s", "round_adj": 6000, # pictures named "!!s..." get roundRect, radius = adj/100000 of the short side
 #    "outline": "C3C8BB",                      # hairline around those pictures ("" = none)
-#    "entrances": {"2": {"names": ["!!lab0", "!!lab1"], "stagger_ms": 250, "dur_ms": 500, "dx": 0, "dy": 0.04}}}
+#    "entrances": {"2": {"names": ["!!lab0", ["!!row1", "!!row1T"]], "stagger_ms": 250, "dur_ms": 500, "dx": 0, "dy": 0.04}},
 #        after the slide's Morph, these objects fade in and glide from (dx, dy) (fractions of the slide) to their
 #        place, one after another, with no click (the "fade-up stagger" PowerPoint writes as Fade + a motion path)
+#    "round_caps": ["!!prog"]}                 # shapes whose name starts with one of these get round line caps
+#        (wavy progress indicators: pptxgenjs cannot set the cap itself)
 # Markup = what PowerPoint itself writes: p159:morph byObject inside mc:AlternateContent, fade fallback
 # for viewers without Morph (LibreOffice, Keynote, PowerPoint 2016 and older).
 import json, re, sys, zipfile
@@ -30,20 +32,36 @@ def transition(n):
             f'<mc:Fallback><p:transition spd="slow"{adv}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
 
 ENTR = {int(k): v for k, v in spec.get("entrances", {}).items()}
+CAPS = tuple(spec.get("round_caps", []))
+
+def round_caps(x):
+    if not CAPS:
+        return x
+    def fix(m):
+        sp = m.group(0)
+        n = re.search(r'<p:cNvPr [^>]*name="([^"]*)"', sp)
+        if not n or not n.group(1).startswith(CAPS):
+            return sp
+        return re.sub(r'<a:ln(?![^>]*\bcap=)(\s|>)', r'<a:ln cap="rnd"\1', sp)
+    return re.sub(r'<p:sp>.*?</p:sp>', fix, x, flags=re.S)
 
 def timing(x, e):
     ids = {}
     for m in re.finditer(r'<p:cNvPr id="(\d+)" name="([^"]*)"', x):
         ids.setdefault(m.group(2), m.group(1))
-    items = [ids[n] for n in e.get("names", []) if n in ids]
-    if not items:
+    # names: "a" or a group ["a", "b"]: a group's objects share one delay (one list row = one step)
+    groups = [[n] if isinstance(n, str) else list(n) for n in e.get("names", [])]
+    steps = [[ids[n] for n in g if n in ids] for g in groups]
+    steps = [g for g in steps if g]
+    if not steps:
         return ""
     st, du, dx, dy = e.get("stagger_ms", 250), e.get("dur_ms", 500), e.get("dx", 0), e.get("dy", 0.04)
     cid = [4]
     def nid():
         cid[0] += 1; return cid[0]
     pars = []
-    for i, spid in enumerate(items):
+    items = [spid for g in steps for spid in g]
+    for spid, i in ((spid, gi) for gi, g in enumerate(steps) for spid in g):
         d = i * st
         a, b = nid(), nid()
         pars.append(f'<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="withEffect">'
@@ -94,6 +112,7 @@ for info in zin.infolist():
         x = re.sub(r'<mc:AlternateContent\b(?:(?!</mc:AlternateContent>).)*?<p:transition\b.*?</mc:AlternateContent>', "", x, flags=re.S)
         x = re.sub(r'<p:transition\b.*?</p:transition>|<p:transition\b[^>]*/>', "", x, flags=re.S)
         x = round_pics(x)
+        x = round_caps(x)
         tr = transition(int(m.group(1)))
         if int(m.group(1)) in ENTR and "<p:timing" not in x:
             tr += timing(x, ENTR[int(m.group(1))])
